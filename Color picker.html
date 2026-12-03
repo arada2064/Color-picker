@@ -1,0 +1,1792 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>色作成・確認アプリ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f2; --surface:#ffffff; --surface2:#ececea; --line:#e2e2de;
+  --text:#1a1a18; --muted:#6b6b66; --faint:#9a9a94;
+  --good:#15803d; --good-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2;
+  --accent:#1a1a18; --accent-fg:#f4f4f2;
+  --radius:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#131312; --surface:#1e1e1c; --surface2:#2a2a27; --line:#333331; --text:#f2f2ee; --muted:#a8a8a0; --faint:#77776f; --good-bg:#14301e; --bad-bg:#3a1717; --accent:#f2f2ee; --accent-fg:#131312; --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans JP",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,select,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+button{font-family:inherit;cursor:pointer}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+header.top{padding:24px 0 4px}
+header.top h1{font-size:30px;line-height:1.15;margin:0 0 8px;font-weight:900;letter-spacing:-.02em}
+header.top p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.7;max-width:640px}
+
+/* sticky current-color bar + tabs */
+.stickybar{position:sticky;top:0;z-index:60;background:var(--bg);padding:12px 0 10px;margin-top:8px}
+.currentbar{display:flex;flex-direction:column;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px}
+.currentbar .cb-top{display:flex;align-items:center;gap:12px}
+.currentbar .cb-sw{width:46px;height:46px;border-radius:10px;border:1px solid rgba(0,0,0,.15);flex:none}
+.currentbar .cb-info{flex:1;min-width:0}
+.currentbar .cb-hex{font-family:"IBM Plex Mono",monospace;font-size:17px;font-weight:600;line-height:1.2}
+.currentbar .cb-name{font-size:13px;font-weight:500;color:var(--muted);line-height:1.55;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;padding-left:58px}
+.currentbar .btn{flex:none}
+.fab-settings{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:90;width:56px;height:56px;min-height:56px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);box-shadow:0 6px 22px rgba(0,0,0,.28);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.fab-settings svg{width:26px;height:26px;display:block}
+.fab-settings:active{transform:scale(.93)}
+.tabs{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;margin:10px -16px 0;padding:2px 16px 8px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:700;min-height:42px}
+.tabs button.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.page{display:none}
+.page.active{display:block}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:16px}
+.card h2{font-size:18px;margin:0 0 4px;font-weight:900}
+.card .desc{color:var(--muted);font-size:13.5px;line-height:1.7;margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid2>*{min-width:0}
+@media(max-width:820px){.grid2{grid-template-columns:1fr} header.top h1{font-size:26px} .card{padding:16px}}
+
+/* Preview */
+.preview{border-radius:14px;min-height:220px;position:relative;overflow:hidden;border:1px solid rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:flex-end;padding:18px;transition:background .12s}
+.preview .pname{font-size:13px;font-weight:700;opacity:.92}
+.preview .phex{font-size:42px;font-weight:600;line-height:1;letter-spacing:-.02em;margin:4px 0 6px}
+.preview .prgb{font-size:13px;opacity:.9}
+.preview-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 16px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:7px 12px;min-height:38px;font-size:12.5px}
+.btn:active{transform:scale(.98)}
+
+/* SV picker */
+.sv-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,.12);touch-action:none;cursor:crosshair}
+#svCanvas{width:100%;height:210px;display:block}
+.sv-thumb{position:absolute;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.2);transform:translate(-50%,-50%);pointer-events:none}
+.slider-row{margin-top:14px}
+.slider-row label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.slider-row label b{color:var(--text);font-family:"IBM Plex Mono",monospace;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;border-radius:999px;outline:none;border:1px solid rgba(0,0,0,.12);margin:0;padding:0;min-height:28px;background:#888}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,.25);box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,.25);box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:pointer}
+#hueSlider{background:linear-gradient(to right,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%)}
+
+/* picker type switch (one picker at a time) */
+.picker-switch{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;margin-bottom:14px;padding:2px 2px 6px;min-width:0;max-width:100%}
+.picker-switch::-webkit-scrollbar{display:none}
+.picker-switch button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:700;min-height:42px}
+.picker-switch button.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.mp-panel{min-height:120px}
+
+/* circular color wheel */
+.wheel-wrap{position:relative;width:min(330px,86vw);margin:6px auto 0;aspect-ratio:1/1;touch-action:none;cursor:pointer}
+.wheel-wrap canvas{width:100%;height:100%;display:block}
+.wheel-wrap .sv-thumb{width:24px;height:24px}
+.wheel-wrap .hue-thumb{width:30px;height:30px;border-width:4px}
+.wheel-note{font-size:12px;color:var(--muted);text-align:center;line-height:1.6;margin:10px 0 0}
+
+/* channel controls */
+.channels{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;margin-top:18px}
+@media(max-width:640px){.channels{grid-template-columns:1fr}}
+.chan-group h3{font-size:12px;letter-spacing:.08em;color:var(--faint);margin:0 0 8px;font-weight:900}
+.chan{display:grid;grid-template-columns:22px 1fr 64px;align-items:center;gap:10px;margin-bottom:8px}
+.chan span{font-size:12.5px;font-weight:700;color:var(--muted);text-align:center}
+.chan input[type=number]{width:64px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-family:"IBM Plex Mono",monospace;font-size:13px;text-align:right;min-height:40px}
+.chan input[type=range]{height:22px;min-height:22px}
+.hexrow{display:flex;gap:8px;align-items:center;margin-top:4px}
+.hexrow .sw{width:44px;height:44px;border-radius:10px;border:1px solid rgba(0,0,0,.15);flex:none}
+.hexrow input[type=text]{flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-family:"IBM Plex Mono",monospace;font-size:16px;font-weight:600;background:var(--surface);color:var(--text);text-transform:uppercase;min-height:44px;min-width:0}
+.hexrow input[type=text]:focus{border-color:var(--text);outline:none}
+input[type=color].native{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:4px;cursor:pointer;flex:none}
+
+/* code list */
+.codes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.codes{grid-template-columns:1fr}}
+.code-row{display:flex;align-items:center;gap:12px;background:var(--surface2);border-radius:12px;padding:10px 10px 10px 14px}
+.code-row .k{font-size:11px;font-weight:900;letter-spacing:.07em;color:var(--muted);width:52px;flex:none}
+.code-row .v{flex:1;font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-weight:500;word-break:break-all;line-height:1.4}
+.code-row .v.jp{font-family:"Noto Sans JP",sans-serif;font-weight:700}
+.copy-btn{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;min-height:38px;flex:none}
+.copy-btn:active{transform:scale(.97)}
+
+/* swatch strips */
+.strip{display:flex;border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,.1)}
+.strip button{flex:1;border:none;padding:0;min-height:64px;position:relative;cursor:pointer}
+.strip button span{position:absolute;left:0;right:0;bottom:5px;font-size:9.5px;font-family:"IBM Plex Mono",monospace;text-align:center;pointer-events:none;white-space:nowrap}
+.strip-label{font-size:13px;font-weight:700;margin:16px 0 8px}
+.strip-label:first-of-type{margin-top:0}
+.pal-group{margin-bottom:20px}
+.pal-group:last-child{margin-bottom:0}
+.pal-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.pal-head b{font-size:14px}
+.pal-head span{font-size:12px;color:var(--muted)}
+
+/* similar colors */
+.sim-top{display:flex;gap:16px;align-items:center;background:var(--surface2);border-radius:14px;padding:14px;margin-bottom:16px;flex-wrap:wrap}
+.sim-top .sw{width:88px;height:88px;border-radius:12px;border:1px solid rgba(0,0,0,.12);flex:none;cursor:pointer;padding:0}
+.sim-top .info{flex:1;min-width:180px}
+.sim-top .ja{font-size:20px;font-weight:900}
+.sim-top .en{font-size:13px;color:var(--muted)}
+.sim-top .hx{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;margin-top:4px}
+.sim-score{font-size:12px;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sim-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);text-align:left;padding:0;width:100%}
+.sim-card .sw{height:64px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sim-card .body{padding:9px 11px 11px}
+.sim-card .ja{font-size:13.5px;font-weight:700;line-height:1.35}
+.sim-card .en{font-size:11px;color:var(--muted)}
+.sim-card .hx{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;margin-top:3px}
+.sim-card .sc{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* contrast */
+.contrast-preview{border-radius:12px;padding:20px;border:1px solid rgba(0,0,0,.1)}
+.contrast-preview .big{font-size:22px;font-weight:900;line-height:1.4;margin:0 0 6px}
+.contrast-preview .small{font-size:14px;line-height:1.7;margin:0}
+.ratio-box{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+.ratio-num{font-family:"IBM Plex Mono",monospace;font-size:36px;font-weight:600;line-height:1}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px}
+.badge.ok{background:var(--good-bg);color:var(--good)}
+.badge.ng{background:var(--bad-bg);color:var(--bad)}
+.mini-picker{display:flex;gap:10px;align-items:center;background:var(--surface2);border-radius:12px;padding:10px;flex-wrap:wrap}
+.mini-picker .info{flex:1;min-width:90px}
+.mini-picker .info b{font-size:13px;display:block}
+.mini-picker .info span{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
+.swap-row{display:flex;justify-content:center;margin:10px 0}
+.pick-swatch{width:52px;height:44px;border-radius:10px;border:1px solid rgba(0,0,0,.2);cursor:pointer;flex:none;padding:0;min-height:44px}
+.pick-swatch:active{transform:scale(.97)}
+
+/* in-app color picker modal */
+.picker-modal{max-width:480px}
+.picker-header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;margin-bottom:14px}
+.picker-header h3{margin:0;font-size:17px;font-weight:900;text-align:center}
+.circle-btn{width:44px;height:44px;min-height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.circle-btn svg{width:20px;height:20px;display:block}
+.circle-btn:active{transform:scale(.94)}
+.circle-btn.confirm{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.picker-tabs{display:flex;gap:8px;margin-bottom:14px}
+.picker-tabs button{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 12px;font-size:13.5px;font-weight:700;min-height:42px}
+.picker-tabs button.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;max-height:300px;overflow-y:auto}
+.pf-item{border:1px solid var(--line);background:var(--surface);border-radius:12px;overflow:hidden;padding:0;text-align:left;cursor:pointer;width:100%}
+.pf-item .sw{height:44px;border-bottom:1px solid rgba(0,0,0,.08)}
+.pf-item .body{padding:6px 8px 8px}
+.pf-item .nm{font-size:11.5px;font-weight:700;line-height:1.35;overflow-wrap:break-word}
+.pf-item .hx{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);margin-top:2px}
+.picker-hexrow{display:flex;gap:8px;align-items:center;margin-top:12px}
+.picker-hexrow input[type=text]{flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600;background:var(--surface);color:var(--text);text-transform:uppercase;min-height:44px;min-width:0}
+.picker-hexrow input[type=text]:focus{border-color:var(--text);outline:none}
+
+/* gradient */
+.grad-preview{height:170px;border-radius:12px;border:1px solid rgba(0,0,0,.1)}
+pre.csscode{background:#171716;color:#f5f5f0;border-radius:12px;padding:14px 16px;font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.7;overflow-x:auto;margin:12px 0 0;white-space:pre-wrap;word-break:break-all}
+@media (prefers-color-scheme: dark){pre.csscode{background:#0c0c0b;border:1px solid var(--line)}}
+
+/* image picker */
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
+.drop input{display:none}
+.drop label{display:inline-flex;background:var(--accent);color:var(--accent-fg);padding:11px 18px;border-radius:999px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:44px;align-items:center;margin-top:8px}
+#imgCanvas{max-width:100%;border-radius:12px;display:none;cursor:crosshair;touch-action:none;border:1px solid var(--line)}
+.img-stage{position:relative;margin-top:14px}
+.loupe{position:absolute;width:0;height:0;z-index:30;pointer-events:none;display:none}
+.loupe.on{display:block}
+.loupe-tip{position:absolute;left:-12px;top:-25px;width:24px;height:24px;background:#fff;transform:rotate(45deg);border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.25);z-index:-1}
+.loupe-circle{position:absolute;left:-60px;top:-136px;width:120px;height:120px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.4);background:#888}
+.loupe-circle canvas{width:100%;height:100%;display:block}
+.loupe-hex{position:absolute;left:0;top:-176px;transform:translateX(-50%);font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);white-space:nowrap}
+.loupe.flip .loupe-circle{top:16px}
+.loupe.flip .loupe-tip{top:1px}
+.loupe.flip .loupe-hex{top:142px}
+
+/* library / folders */
+.folder-chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;margin-bottom:14px;padding:2px 2px 8px}
+.folder-chips::-webkit-scrollbar{display:none}
+.folder-chips button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;min-height:42px}
+.folder-chips button.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.folder-chips button .cnt{font-size:11px;opacity:.65;margin-left:5px;font-family:"IBM Plex Mono",monospace}
+.inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inline-form input[type=text]{flex:1;min-width:160px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14.5px;background:var(--surface);color:var(--text);min-height:44px}
+.inline-form input[type=text]:focus{border-color:var(--text);outline:none}
+.folder-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--surface2);border-radius:12px;padding:12px;margin-bottom:16px}
+.folder-tools .ft-label{font-size:12.5px;font-weight:900;color:var(--muted);width:100%}
+.folder-tools input[type=text]{flex:1;min-width:140px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;background:var(--surface);color:var(--text);min-height:42px}
+/* save modal: in-app folder picker (replaces native dropdown) */
+.folder-pick{display:flex;flex-direction:column;gap:8px;max-height:236px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px}
+.folder-pick-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:12px 14px;min-height:52px;cursor:pointer}
+.folder-pick-item .fp-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--faint);flex:none;position:relative}
+.folder-pick-item .fp-name{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.35;overflow-wrap:break-word}
+.folder-pick-item .fp-cnt{font-size:12px;color:var(--muted);font-family:"IBM Plex Mono",monospace;flex:none}
+.folder-pick-item .fp-check{width:20px;height:20px;flex:none;display:none;color:var(--accent-fg)}
+.folder-pick-item.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.folder-pick-item.active .fp-dot{border-color:var(--accent-fg)}
+.folder-pick-item.active .fp-dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--accent-fg)}
+.folder-pick-item.active .fp-cnt{color:var(--accent-fg);opacity:.75}
+.folder-pick-item.active .fp-check{display:block}
+.folder-pick-item:active{transform:scale(.99)}
+/* save modal: folder select button (shows current folder; tap opens the list) */
+.folder-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:11px 12px;min-height:46px;font-size:15px;cursor:pointer}
+.folder-btn .fb-name{flex:1;min-width:0;font-weight:700;overflow-wrap:break-word}
+.folder-btn .fb-cnt{font-size:12px;color:var(--muted);font-family:"IBM Plex Mono",monospace;flex:none}
+.folder-btn .fb-chev{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .18s}
+.folder-btn.open .fb-chev{transform:rotate(180deg)}
+.folder-btn:active{transform:scale(.99)}
+.folder-panel{margin-top:10px}
+.folder-create-btn{width:100%;margin-top:10px;justify-content:center}
+.folder-create{margin-top:14px;border:1.5px dashed var(--line);border-radius:12px;padding:12px;background:var(--surface2)}
+.folder-create .fc-label{font-size:12.5px;font-weight:900;color:var(--muted);margin:0 0 8px}
+.folder-create .inline-form input[type=text]{background:var(--surface)}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.lib-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.lib-card .sw{height:76px;border-bottom:1px solid rgba(0,0,0,.08);cursor:pointer}
+.lib-card .body{padding:10px 12px 12px}
+.lib-card .nm{font-size:14.5px;font-weight:700;line-height:1.4;word-break:break-all}
+.lib-card .hx{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.lib-card .fd{font-size:11px;color:var(--faint);margin-top:3px}
+.lib-card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.lib-card .acts button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;min-height:36px}
+.lib-card .acts button.main{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.lib-card .acts button.del{color:var(--bad)}
+.swatch-grid{display:flex;flex-wrap:wrap;gap:10px}
+.swatch-grid .item{width:64px;text-align:center}
+.swatch-grid .item button{width:64px;height:64px;border-radius:12px;border:1px solid rgba(0,0,0,.12);padding:0;cursor:pointer}
+.swatch-grid .item span{display:block;font-size:10px;font-family:"IBM Plex Mono",monospace;color:var(--muted);margin-top:5px}
+.empty{color:var(--faint);font-size:13.5px;padding:10px 0;line-height:1.7}
+.subhead{font-size:14px;font-weight:900;margin:22px 0 10px}
+.subhead:first-child{margin-top:0}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:100;padding:0}
+@media(min-width:640px){.modal-bg{align-items:center;padding:20px}}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);color:var(--text);border-radius:18px 18px 0 0;width:100%;max-width:440px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:88vh;overflow-y:auto}
+@media(min-width:640px){.modal{border-radius:18px}}
+.modal h3{margin:0 0 14px;font-size:17px;font-weight:900}
+.modal .m-swrow{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.modal .m-sw{width:56px;height:56px;border-radius:12px;border:1px solid rgba(0,0,0,.15);flex:none}
+.modal .m-hex{font-family:"IBM Plex Mono",monospace;font-size:16px;font-weight:600}
+.modal .m-rgb{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+.modal label.fl{display:block;font-size:12.5px;font-weight:900;color:var(--muted);margin:14px 0 6px}
+.modal input[type=text],.modal select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--surface);color:var(--text);min-height:46px;font-family:inherit}
+.modal input[type=text]:focus,.modal select:focus{border-color:var(--text);outline:none}
+.modal .m-acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.modal .m-acts .btn{flex:1;justify-content:center}
+
+.set-opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:14px 16px;margin-bottom:10px;min-height:56px}
+.set-opt .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--faint);flex:none;margin-top:2px;position:relative}
+.set-opt.active{border-color:var(--accent)}
+.set-opt.active .dot{border-color:var(--accent)}
+.set-opt.active .dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--accent)}
+.set-opt b{font-size:15px;display:block}
+.set-opt span.d{font-size:12.5px;color:var(--muted);line-height:1.6;display:block;margin-top:2px}
+.set-opt .tx{flex:1;min-width:0}
+.set-opt .sw{margin-left:auto;flex:none;width:50px;height:30px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);position:relative;align-self:center}
+.set-opt .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--faint);transition:left .15s,background .15s}
+.set-opt.on .sw::after{left:23px;background:var(--accent)}
+footer{color:var(--faint);font-size:12.5px;text-align:center;padding:28px 0 0;line-height:1.8}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#171716;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.3);transition:transform .25s;z-index:200;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media (prefers-color-scheme: dark){#toast{background:#f2f2ee;color:#111}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>色作成・確認アプリ</h1>
+  <p>色を作って、コードで確認して、フォルダに名前を付けて保存できるツールです。似ている色の表示、配色パターン、コントラスト比チェック、グラデーション作成、画像からの色抽出もできます。</p>
+</header>
+
+<div class="stickybar">
+  <div class="currentbar">
+    <div class="cb-top">
+      <div class="cb-sw" id="cbSw"></div>
+      <div class="cb-info">
+        <div class="cb-hex" id="cbHex">#3B82F6</div>
+      </div>
+      <button class="btn small" id="cbCopy">コピー</button>
+      <button class="btn small primary" id="cbSave">保存する</button>
+    </div>
+    <div class="cb-name" id="cbName">—</div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-page="create" class="active">色を作る</button>
+    <button data-page="codes">カラーコード</button>
+    <button data-page="palettes">配色</button>
+    <button data-page="similar">似ている色</button>
+    <button data-page="contrast">コントラスト</button>
+    <button data-page="gradient">グラデーション</button>
+    <button data-page="image">画像から抽出</button>
+    <button data-page="library">保存した色</button>
+    <button data-page="settings">設定</button>
+  </nav>
+
+</div>
+
+<!-- PAGE: CREATE -->
+<section class="page active" id="page-create">
+  <div class="card">
+    <h2>色を作る</h2>
+    <p class="desc">ピッカーは種類ごとに切り替えて、1つずつ表示します。「エリア」はドラッグで明るさ・鮮やかさと色相、「円形」は外側のリングで色相・内側の円で彩度と明度、「RGB」「HSL」はスライダーと数値入力、「HEX入力」はコードの直接入力で調整できます。どのピッカーで変えてもすべて連動します。気に入った色は上の「保存する」からフォルダに名前を付けて保存できます。</p>
+    <div class="grid2">
+      <div>
+        <div class="preview" id="preview">
+          <div class="pname" id="pName">—</div>
+          <div class="phex mono" id="pHex">#3B82F6</div>
+          <div class="prgb mono" id="pRgb">rgb(59, 130, 246)</div>
+        </div>
+        <div class="preview-actions">
+          <button class="btn primary" id="copyHexBtn">HEXをコピー</button>
+          <button class="btn" id="randomBtn">ランダムな色</button>
+          <button class="btn" id="saveBtn2">この色を保存</button>
+          <button class="btn" id="eyeBtn" style="display:none">スポイト</button>
+        </div>
+      </div>
+      <div>
+        <div class="picker-switch" id="mainPickerSwitch" role="tablist" aria-label="カラーピッカーの種類">
+          <button data-mp="area" class="active">エリア</button>
+          <button data-mp="wheel">円形</button>
+          <button data-mp="rgb">RGBスライダー</button>
+          <button data-mp="hsl">HSLスライダー</button>
+          <button data-mp="hex">HEX入力</button>
+        </div>
+        <div class="mp-panel" id="mp-area">
+          <div class="sv-wrap" id="svWrap">
+            <canvas id="svCanvas" width="600" height="420"></canvas>
+            <div class="sv-thumb" id="svThumb"></div>
+          </div>
+          <div class="slider-row">
+            <label>色相 <b id="hueVal">217°</b></label>
+            <input type="range" id="hueSlider" min="0" max="360" value="217" aria-label="色相">
+          </div>
+        </div>
+        <div class="mp-panel" id="mp-wheel" style="display:none">
+          <div class="wheel-wrap" id="wheelWrap">
+            <canvas id="wheelCanvas" width="520" height="520"></canvas>
+            <div class="sv-thumb hue-thumb" id="wheelHueThumb"></div>
+            <div class="sv-thumb" id="wheelSvThumb"></div>
+          </div>
+          <p class="wheel-note">外側のリングをドラッグすると色相、内側の円をドラッグすると彩度（左右）と明度（上下）が変わります。</p>
+        </div>
+        <div class="mp-panel" id="mp-rgb" style="display:none">
+          <div class="chan-group">
+            <h3>RGB（赤・緑・青）</h3>
+            <div class="chan"><span>R</span><input type="range" id="rRange" min="0" max="255"><input type="number" id="rNum" min="0" max="255"></div>
+            <div class="chan"><span>G</span><input type="range" id="gRange" min="0" max="255"><input type="number" id="gNum" min="0" max="255"></div>
+            <div class="chan"><span>B</span><input type="range" id="bRange" min="0" max="255"><input type="number" id="bNum" min="0" max="255"></div>
+          </div>
+        </div>
+        <div class="mp-panel" id="mp-hsl" style="display:none">
+          <div class="chan-group">
+            <h3>HSL（色相・彩度・明度）</h3>
+            <div class="chan"><span>H</span><input type="range" id="hRange" min="0" max="360"><input type="number" id="hNum" min="0" max="360"></div>
+            <div class="chan"><span>S</span><input type="range" id="sRange" min="0" max="100"><input type="number" id="sNum" min="0" max="100"></div>
+            <div class="chan"><span>L</span><input type="range" id="lRange" min="0" max="100"><input type="number" id="lNum" min="0" max="100"></div>
+          </div>
+        </div>
+        <div class="mp-panel" id="mp-hex" style="display:none">
+          <div class="slider-row" style="margin-top:0"><label>HEXコード <span style="font-weight:400">例：#FF8800 / FF8800</span></label></div>
+          <div class="hexrow">
+            <div class="sw" id="hexSw"></div>
+            <input type="text" id="hexInput" value="#3B82F6" spellcheck="false" autocomplete="off" maxlength="9" aria-label="HEXコード">
+            <input type="color" class="native" id="nativePicker" value="#3b82f6" aria-label="ブラウザ標準のカラーピッカー" title="ブラウザ標準のピッカー">
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.6">右端の四角は端末標準のピッカーです。どちらで変えてもすべて連動します。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE: CODES -->
+<section class="page" id="page-codes">
+  <div class="card">
+    <h2>カラーコードで確認</h2>
+    <p class="desc">いま選んでいる色の各形式です。「コピー」を押すとそのまま貼り付けに使えます。色名は、設定で選んだ基準（<span class="stdNameLabel">JIS慣用色名</span>）の中で一番近い色を、日本語名だけで表示しています。基準は「設定」ページで切り替えられます。</p>
+    <div class="codes" id="codeList"></div>
+  </div>
+</section>
+
+<!-- PAGE: PALETTES -->
+<section class="page" id="page-palettes">
+  <div class="card">
+    <h2>明暗バリエーションと配色</h2>
+    <p class="desc">色をタップすると、その色がメインカラーにセットされます。</p>
+    <div class="strip-label">明るく（ティント）</div>
+    <div class="strip" id="tintStrip"></div>
+    <div class="strip-label">暗く（シェード）</div>
+    <div class="strip" id="shadeStrip"></div>
+    <div class="strip-label">くすませる（トーン）</div>
+    <div class="strip" id="toneStrip"></div>
+    <div style="height:22px"></div>
+    <div id="palGroups"></div>
+  </div>
+</section>
+
+<!-- PAGE: SIMILAR -->
+<section class="page" id="page-similar">
+  <div class="card">
+    <h2>似ている色</h2>
+    <p class="desc">いま選んでいる色に近い色を、設定で選んだ基準（<span class="stdNameLabel">JIS慣用色名</span>）の中から近い順に表示します。色をタップするとメインカラーにセットされます。「近さ」は色の距離から計算した目安です。基準は「設定」ページで切り替えられます。</p>
+    <div id="simTop"></div>
+    <div class="sim-grid" id="simGrid"></div>
+    <div class="subhead">色相が同じで明るさ違いの色</div>
+    <div class="strip" id="simToneStrip"></div>
+  </div>
+</section>
+
+<!-- PAGE: CONTRAST -->
+<section class="page" id="page-contrast">
+  <div class="card">
+    <h2>コントラスト比チェック</h2>
+    <p class="desc">文字色と背景色の読みやすさを WCAG 基準で判定します。通常文字は AA 4.5:1 以上、大きな文字は 3:1 以上が目安です。色見本か「色を選ぶ」を押すと、このアプリのピッカーで色を作ったり、フォルダに保存した色から選んだりできます。</p>
+    <div class="grid2">
+      <div>
+        <div class="mini-picker"><button class="pick-swatch" id="fgSwatch" style="background:#FFFFFF" aria-label="文字色を選ぶ"></button><div class="info"><b>文字色</b><span id="fgHex">#FFFFFF</span></div><button class="btn small" id="fgPick">色を選ぶ</button><button class="btn small" id="fgUseMain">メイン色を使う</button></div>
+        <div class="swap-row"><button class="btn" id="swapBtn">文字色と背景色を入れ替え</button></div>
+        <div class="mini-picker"><button class="pick-swatch" id="bgSwatch" style="background:#3B82F6" aria-label="背景色を選ぶ"></button><div class="info"><b>背景色</b><span id="bgHex">#3B82F6</span></div><button class="btn small" id="bgPick">色を選ぶ</button><button class="btn small" id="bgUseMain">メイン色を使う</button></div>
+        <div class="ratio-box">
+          <div><div style="font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.06em">コントラスト比</div><div class="ratio-num" id="ratioNum">—</div></div>
+          <div class="badges" id="wcagBadges"></div>
+        </div>
+      </div>
+      <div>
+        <div class="contrast-preview" id="contrastPreview">
+          <p class="big">読みやすい文字ですか？</p>
+          <p class="small">これはサンプルの文章です。背景の上で文字がはっきり読めるかどうかは、コントラスト比で判断できます。小さな文字ほど高い比が必要です。あいうえお アイウエオ 漢字 ABC abc 1234567890</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE: GRADIENT -->
+<section class="page" id="page-gradient">
+  <div class="card">
+    <h2>グラデーションを作る</h2>
+    <p class="desc">2色と角度を指定すると、Webで使えるCSSコードが生成されます。色見本か「色を選ぶ」を押すと、このアプリのピッカーで色を作ったり、フォルダに保存した色から選んだりできます。</p>
+    <div class="grad-preview" id="gradPreview"></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="mini-picker"><button class="pick-swatch" id="g1Swatch" style="background:#3B82F6" aria-label="色1を選ぶ"></button><div class="info"><b>色 1（メイン色と連動）</b><span id="g1Hex"></span></div><button class="btn small" id="g1Pick">色を選ぶ</button></div>
+      <div class="mini-picker"><button class="pick-swatch" id="g2Swatch" style="background:#8B5CF6" aria-label="色2を選ぶ"></button><div class="info"><b>色 2</b><span id="g2Hex"></span></div><button class="btn small" id="g2Pick">色を選ぶ</button></div>
+    </div>
+    <div class="slider-row"><label>角度 <b id="angleVal">90°</b></label><input type="range" id="angleSlider" min="0" max="360" value="90" style="background:linear-gradient(to right,var(--surface2),var(--faint))"></div>
+    <pre class="csscode" id="gradCode"></pre>
+    <div class="preview-actions"><button class="btn primary" id="copyGradBtn">CSSをコピー</button></div>
+  </div>
+</section>
+
+<!-- PAGE: IMAGE -->
+<section class="page" id="page-image">
+  <div class="card">
+    <h2>画像から色を取る</h2>
+    <p class="desc">写真やイラストを読み込んで、画像の上をドラッグすると虫眼鏡（ルーペ）が指の上に表示され、拡大しながら狙った場所の色を正確に取得できます。取った色は画面上部のバーにそのまま表示されます（コピーや保存はそのバーからできます）。タップだけでも色は取れます。画像はこのページの中だけで処理され、どこにも送信されません。</p>
+    <div class="drop" id="dropZone">
+      <div>ここに画像をドラッグ＆ドロップ<br>または</div>
+      <label for="imgFile">画像を選ぶ</label>
+      <input type="file" id="imgFile" accept="image/*">
+    </div>
+    <div class="img-stage" id="imgStage">
+      <canvas id="imgCanvas"></canvas>
+      <div class="loupe" id="loupe" aria-hidden="true">
+        <div class="loupe-tip"></div>
+        <div class="loupe-circle"><canvas id="loupeCanvas" width="240" height="240"></canvas></div>
+        <div class="loupe-hex mono" id="loupeHex">#000000</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE: LIBRARY -->
+<section class="page" id="page-library">
+  <div class="card">
+    <h2>保存した色（フォルダ）</h2>
+    <p class="desc">フォルダを作って、好きな色に名前を付けて保存できます。最初から「JIS慣用色」フォルダにJIS慣用色名の色、「CSSカラー」フォルダにCSSカラー148色が入っています。保存した色はこのブラウザに記録されるので、ページを閉じても次回も残ります（ブラウザのデータを消すと消えます）。色をタップするとメインカラーにセットされます。</p>
+    <div class="folder-chips" id="folderChips"></div>
+    <div class="folder-tools" id="folderTools" style="display:none"></div>
+    <div class="lib-grid" id="libGrid"></div>
+    <div class="empty" id="libEmpty" style="display:none">このフォルダにはまだ色がありません。色を作るページで色を選び、「保存する」から名前を付けて保存できます。</div>
+    <div class="subhead">フォルダを作る</div>
+    <div class="inline-form">
+      <input type="text" id="newFolderName" placeholder="フォルダ名（例：海の色、ロゴ用）" maxlength="40">
+      <button class="btn primary" id="createFolderBtn">フォルダを作成</button>
+    </div>
+    <div class="subhead">最近使った色</div>
+    <div class="swatch-grid" id="histGrid"></div>
+    <div class="empty" id="histEmpty">まだ履歴がありません。</div>
+  </div>
+</section>
+
+<!-- PAGE: SETTINGS -->
+<section class="page" id="page-settings">
+  <div class="card">
+    <h2>設定</h2>
+    <p class="desc">「近い色名」と「似ている色」の表示に使う色名の基準を選べます。選択はこのブラウザに保存され、次に開いたときも維持されます。</p>
+    <div class="subhead">近い色名の基準</div>
+    <button class="set-opt" id="setStdJis">
+      <span class="dot"></span>
+      <span><b>JIS規格（JIS慣用色名）</b><span class="d">JIS Z 8102の慣用色名から一番近い色を表示します（初期設定）。</span></span>
+    </button>
+    <button class="set-opt" id="setStdCss">
+      <span class="dot"></span>
+      <span><b>CSSカラー（148色）</b><span class="d">WebのCSSカラーネーム148色から一番近い色を、日本語名で表示します。</span></span>
+    </button>
+    <p class="desc" style="margin:14px 0 0">いまの基準：<b id="stdNowLabel">JIS規格（JIS慣用色名）</b></p>
+    <div class="subhead">右下の設定ボタン</div>
+    <button class="set-opt on" id="setFabToggle" role="switch" aria-checked="true">
+      <span class="tx"><b>右下に設定ボタンを表示</b><span class="d" id="fabState">オン（右下に設定ボタンを表示）</span></span>
+      <span class="sw"></span>
+    </button>
+    <p class="desc" style="margin:0">オフにしても、上のタブの「設定」からは引き続きこの画面を開けます。この表示設定も保存されます。</p>
+    <div class="subhead">テーマカラー（選択中のボタンの色）</div>
+    <div class="mini-picker"><button class="pick-swatch" id="themeSwatch" style="background:#1a1a18" aria-label="テーマカラーを選ぶ"></button><div class="info"><b>テーマカラー</b><span id="themeHex">#1A1A18</span></div><button class="btn small" id="themePick">色を選ぶ</button><button class="btn small" id="themeReset">初期の色に戻す</button></div>
+    <p class="desc" style="margin:14px 0 0">タブやフォルダチップ、「保存する」ボタンなど、選択中・決定系のボタンの色です。「色を選ぶ」を押すと、このアプリのカラーピッカー（エリア／円形／RGBスライダー／HEX入力、フォルダから選ぶ）で色を選べます。選んだ色は保存され、次に開いたときも維持されます。文字色は選んだ色に合わせて自動で白か黒になります。</p>
+    <div class="subhead">収録している色について</div>
+    <p class="desc" style="margin:0">「保存した色」には最初から2つのフォルダが入っています。「JIS慣用色」フォルダはJIS慣用色名267色（Wikipedia「JIS慣用色名」掲載のRGB値があるもの。金色・銀色はRGB値の定めがないため除きます）、「CSSカラー」フォルダはCSSカラーネーム148色で、色名は日本語名で登録しています。</p>
+  </div>
+</section>
+
+<footer>色作成・確認アプリ — HEX / RGB / HSL / HSV / CMYK 変換・配色・似ている色・WCAGコントラスト判定・フォルダ保存対応<br>© 小池</footer>
+</div>
+
+<!-- SAVE / EDIT MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">色を保存する</h3>
+    <div class="m-swrow">
+      <div class="m-sw" id="mSw"></div>
+      <div>
+        <div class="m-hex" id="mHex">#3B82F6</div>
+        <div class="m-rgb" id="mRgb">rgb(59, 130, 246)</div>
+      </div>
+    </div>
+    <label class="fl" for="mName">色の名前</label>
+    <input type="text" id="mName" maxlength="60" placeholder="例：夕焼けオレンジ">
+    <label class="fl" id="mFolderLabel">保存先フォルダ</label>
+    <button type="button" class="folder-btn" id="mFolderBtn" aria-haspopup="true" aria-expanded="false" aria-controls="mFolderPanel">
+      <span class="fb-name" id="mFolderBtnName">お気に入り</span>
+      <span class="fb-cnt" id="mFolderBtnCnt"></span>
+      <svg class="fb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="folder-panel" id="mFolderPanel" style="display:none">
+      <div class="folder-pick" id="mFolderList" role="radiogroup" aria-labelledby="mFolderLabel"></div>
+      <button type="button" class="btn folder-create-btn" id="mFolderCreateBtn">＋ フォルダを作る</button>
+      <div class="folder-create" id="mFolderCreateForm" style="display:none">
+        <p class="fc-label">新しいフォルダの名前</p>
+        <div class="inline-form">
+          <input type="text" id="mNewFolderName" placeholder="フォルダ名（例：海の色）" maxlength="40" aria-label="新しいフォルダ名">
+          <button class="btn small primary" id="mCreateFolderBtn" type="button">作成して選択</button>
+        </div>
+      </div>
+    </div>
+    <div class="m-acts">
+      <button class="btn" id="mCancel">キャンセル</button>
+      <button class="btn danger" id="mDelete" style="display:none">削除</button>
+      <button class="btn primary" id="mSave">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- IN-APP COLOR PICKER MODAL -->
+<div class="modal-bg" id="pickerBg">
+  <div class="modal picker-modal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="picker-header">
+      <button class="circle-btn" id="pCancel" aria-label="キャンセル（閉じる）" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <h3 id="pickerTitle">色を選ぶ</h3>
+      <button class="circle-btn confirm" id="pApply" aria-label="この色にする" title="この色にする"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg></button>
+    </div>
+    <div class="m-swrow">
+      <div class="m-sw" id="pSw"></div>
+      <div>
+        <div class="m-hex" id="pHexText">#3B82F6</div>
+        <div class="m-rgb" id="pRgbText">rgb(59, 130, 246)</div>
+      </div>
+    </div>
+    <div class="picker-tabs">
+      <button id="pTabMake" class="active">色を作る</button>
+      <button id="pTabFolder">フォルダから選ぶ</button>
+    </div>
+    <div id="pickerMakePane">
+      <div class="picker-switch" id="modalPickerSwitch" role="tablist" aria-label="カラーピッカーの種類" style="margin-bottom:10px">
+        <button data-pp="area" class="active">エリア</button>
+        <button data-pp="wheel">円形</button>
+        <button data-pp="rgb">RGBスライダー</button>
+        <button data-pp="hex">HEX入力</button>
+      </div>
+      <div class="mp-panel" id="pp-area">
+        <div class="sv-wrap" id="pSvWrap">
+          <canvas id="pSvCanvas" width="600" height="420" style="width:100%;height:190px;display:block"></canvas>
+          <div class="sv-thumb" id="pSvThumb"></div>
+        </div>
+        <div class="slider-row">
+          <label>色相 <b id="pHueVal">217°</b></label>
+          <input type="range" id="pHue" min="0" max="360" value="217" aria-label="色相" style="background:linear-gradient(to right,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%)">
+        </div>
+      </div>
+      <div class="mp-panel" id="pp-wheel" style="display:none">
+        <div class="wheel-wrap" id="pWheelWrap" style="width:min(290px,78vw)">
+          <canvas id="pWheelCanvas" width="520" height="520"></canvas>
+          <div class="sv-thumb hue-thumb" id="pWheelHueThumb"></div>
+          <div class="sv-thumb" id="pWheelSvThumb"></div>
+        </div>
+        <p class="wheel-note">外側のリングで色相、内側の円で彩度（左右）と明度（上下）が変わります。</p>
+      </div>
+      <div class="mp-panel" id="pp-rgb" style="display:none">
+        <div class="chan-group">
+          <h3>RGB（赤・緑・青）</h3>
+          <div class="chan"><span>R</span><input type="range" id="pRRange" min="0" max="255"><input type="number" id="pRNum" min="0" max="255" aria-label="赤"></div>
+          <div class="chan"><span>G</span><input type="range" id="pGRange" min="0" max="255"><input type="number" id="pGNum" min="0" max="255" aria-label="緑"></div>
+          <div class="chan"><span>B</span><input type="range" id="pBRange" min="0" max="255"><input type="number" id="pBNum" min="0" max="255" aria-label="青"></div>
+        </div>
+      </div>
+      <div class="mp-panel" id="pp-hex" style="display:none">
+        <div class="slider-row" style="margin-top:0"><label>HEXコード <span style="font-weight:400">例：#FF8800 / FF8800</span></label></div>
+        <div class="picker-hexrow" style="margin-top:0">
+          <input type="text" id="pHexInput" value="#3B82F6" spellcheck="false" autocomplete="off" maxlength="9" aria-label="HEXコード">
+          <button class="btn small" id="pUseMain">メイン色を使う</button>
+        </div>
+      </div>
+    </div>
+    <div id="pickerFolderPane" style="display:none">
+      <div class="folder-chips" id="pFolderChips" style="margin-bottom:10px"></div>
+      <div class="pf-grid" id="pFolderGrid"></div>
+      <div class="empty" id="pFolderEmpty" style="display:none">このフォルダには保存した色がありません。「保存した色」ページでフォルダに色を保存すると、ここから選べます。</div>
+    </div>
+  </div>
+</div>
+
+<button class="fab-settings" id="gearBtn" aria-label="設定を開く" title="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- color math ---------- */
+function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+function rgbToHex(r,g,b){return "#"+[r,g,b].map(function(v){return clamp(Math.round(v),0,255).toString(16).padStart(2,"0");}).join("").toUpperCase();}
+function hexToRgb(hex){
+  hex=String(hex).replace(/^#/,"").trim();
+  if(/^[0-9a-fA-F]{3}$/.test(hex)) hex=hex.split("").map(function(c){return c+c;}).join("");
+  if(!/^[0-9a-fA-F]{6}$/.test(hex)) return null;
+  return {r:parseInt(hex.slice(0,2),16),g:parseInt(hex.slice(2,4),16),b:parseInt(hex.slice(4,6),16)};
+}
+function rgbToHsv(r,g,b){
+  r/=255;g/=255;b/=255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0;
+  if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0)h+=360; }
+  return {h:h,s:mx===0?0:d/mx,v:mx};
+}
+function hsvToRgb(h,s,v){
+  h=((h%360)+360)%360; var c=v*s,x=c*(1-Math.abs(((h/60)%2)-1)),m=v-c,r=0,g=0,b=0;
+  if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+  return {r:Math.round((r+m)*255),g:Math.round((g+m)*255),b:Math.round((b+m)*255)};
+}
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2,h=0,s=0;
+  if(d){ s=l>0.5?d/(2-mx-mn):d/(mx+mn); if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4; h*=60; if(h<0)h+=360; }
+  return {h:h,s:s,l:l};
+}
+function hslToRgb(h,s,l){
+  h=((h%360)+360)%360; var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(((h/60)%2)-1)),m=l-c/2,r=0,g=0,b=0;
+  if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+  return {r:Math.round((r+m)*255),g:Math.round((g+m)*255),b:Math.round((b+m)*255)};
+}
+function rgbToCmyk(r,g,b){
+  var rr=r/255,gg=g/255,bb=b/255,k=1-Math.max(rr,gg,bb);
+  if(k===1) return {c:0,m:0,y:0,k:100};
+  return {c:Math.round((1-rr-k)/(1-k)*100),m:Math.round((1-gg-k)/(1-k)*100),y:Math.round((1-bb-k)/(1-k)*100),k:Math.round(k*100)};
+}
+function luminance(r,g,b){
+  function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}
+  return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);
+}
+function contrastRatio(a,b){
+  var l1=luminance(a.r,a.g,a.b),l2=luminance(b.r,b.g,b.b);
+  return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+}
+function textOn(rgb){ return contrastRatio(rgb,{r:255,g:255,b:255})>=contrastRatio(rgb,{r:17,g:17,b:17}) ? "#FFFFFF" : "#111111"; }
+function colorDist(a,b){
+  var rm=(a.r+b.r)/2, dr=a.r-b.r, dg=a.g-b.g, db=a.b-b.b;
+  return Math.sqrt((2+rm/256)*dr*dr + 4*dg*dg + (2+(255-rm)/256)*db*db);
+}
+function similarityPct(a,b){ return Math.max(0,Math.min(100,Math.round(100-colorDist(a,b)/4.42))); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* CSS color names (148) : [英語名, HEX, 日本語名] */
+var CSS_NAMES=[["AliceBlue","F0F8FF","アリスブルー"],["AntiqueWhite","FAEBD7","アンティークホワイト"],["Aqua","00FFFF","アクア"],["Aquamarine","7FFFD4","アクアマリン"],["Azure","F0FFFF","アジュール"],["Beige","F5F5DC","ベージュ"],["Bisque","FFE4C4","ビスク"],["Black","000000","黒（ブラック）"],["BlanchedAlmond","FFEBCD","ブランチドアーモンド"],["Blue","0000FF","青（ブルー）"],["BlueViolet","8A2BE2","ブルーバイオレット"],["Brown","A52A2A","茶色（ブラウン）"],["BurlyWood","DEB887","バーリーウッド"],["CadetBlue","5F9EA0","カデットブルー"],["Chartreuse","7FFF00","シャルトリューズ"],["Chocolate","D2691E","チョコレート色"],["Coral","FF7F50","コーラル（珊瑚色）"],["CornflowerBlue","6495ED","コーンフラワーブルー"],["Cornsilk","FFF8DC","コーンシルク"],["Crimson","DC143C","クリムゾン（深紅色）"],["Cyan","00FFFF","シアン"],["DarkBlue","00008B","ダークブルー（濃い青）"],["DarkCyan","008B8B","ダークシアン"],["DarkGoldenRod","B8860B","ダークゴールデンロッド"],["DarkGray","A9A9A9","ダークグレー"],["DarkGreen","006400","ダークグリーン（濃い緑）"],["DarkKhaki","BDB76B","ダークカーキ"],["DarkMagenta","8B008B","ダークマゼンタ"],["DarkOliveGreen","556B2F","ダークオリーブグリーン"],["DarkOrange","FF8C00","ダークオレンジ"],["DarkOrchid","9932CC","ダークオーキッド"],["DarkRed","8B0000","ダークレッド（暗い赤）"],["DarkSalmon","E9967A","ダークサーモン"],["DarkSeaGreen","8FBC8F","ダークシーグリーン"],["DarkSlateBlue","483D8B","ダークスレートブルー"],["DarkSlateGray","2F4F4F","ダークスレートグレー"],["DarkTurquoise","00CED1","ダークターコイズ"],["DarkViolet","9400D3","ダークバイオレット"],["DeepPink","FF1493","ディープピンク"],["DeepSkyBlue","00BFFF","ディープスカイブルー"],["DimGray","696969","ディムグレー"],["DodgerBlue","1E90FF","ドジャーブルー"],["FireBrick","B22222","ファイアブリック（煉瓦色）"],["FloralWhite","FFFAF0","フローラルホワイト"],["ForestGreen","228B22","フォレストグリーン"],["Fuchsia","FF00FF","フクシア"],["Gainsboro","DCDCDC","ゲインズボロ"],["GhostWhite","F8F8FF","ゴーストホワイト"],["Gold","FFD700","金色（ゴールド）"],["GoldenRod","DAA520","ゴールデンロッド"],["Gray","808080","グレー（灰色）"],["Green","008000","緑（グリーン）"],["GreenYellow","ADFF2F","グリーンイエロー"],["HoneyDew","F0FFF0","ハニーデュー"],["HotPink","FF69B4","ホットピンク"],["IndianRed","CD5C5C","インディアンレッド"],["Indigo","4B0082","藍色（インディゴ）"],["Ivory","FFFFF0","アイボリー（象牙色）"],["Khaki","F0E68C","カーキ"],["Lavender","E6E6FA","ラベンダー"],["LavenderBlush","FFF0F5","ラベンダーブラッシュ"],["LawnGreen","7CFC00","ローングリーン"],["LemonChiffon","FFFACD","レモンシフォン"],["LightBlue","ADD8E6","ライトブルー（明るい青）"],["LightCoral","F08080","ライトコーラル"],["LightCyan","E0FFFF","ライトシアン"],["LightGoldenRodYellow","FAFAD2","ライトゴールデンロッドイエロー"],["LightGray","D3D3D3","ライトグレー"],["LightGreen","90EE90","ライトグリーン"],["LightPink","FFB6C1","ライトピンク"],["LightSalmon","FFA07A","ライトサーモン"],["LightSeaGreen","20B2AA","ライトシーグリーン"],["LightSkyBlue","87CEFA","ライトスカイブルー"],["LightSlateGray","778899","ライトスレートグレー"],["LightSteelBlue","B0C4DE","ライトスチールブルー"],["LightYellow","FFFFE0","ライトイエロー"],["Lime","00FF00","ライム"],["LimeGreen","32CD32","ライムグリーン"],["Linen","FAF0E6","リネン"],["Magenta","FF00FF","マゼンタ"],["Maroon","800000","マルーン（栗色）"],["MediumAquaMarine","66CDAA","ミディアムアクアマリン"],["MediumBlue","0000CD","ミディアムブルー"],["MediumOrchid","BA55D3","ミディアムオーキッド"],["MediumPurple","9370DB","ミディアムパープル"],["MediumSeaGreen","3CB371","ミディアムシーグリーン"],["MediumSlateBlue","7B68EE","ミディアムスレートブルー"],["MediumSpringGreen","00FA9A","ミディアムスプリンググリーン"],["MediumTurquoise","48D1CC","ミディアムターコイズ"],["MediumVioletRed","C71585","ミディアムバイオレットレッド"],["MidnightBlue","191970","ミッドナイトブルー"],["MintCream","F5FFFA","ミントクリーム"],["MistyRose","FFE4E1","ミスティローズ"],["Moccasin","FFE4B5","モカシン"],["NavajoWhite","FFDEAD","ナバホホワイト"],["Navy","000080","紺色（ネイビー）"],["OldLace","FDF5E6","オールドレース"],["Olive","808000","オリーブ"],["OliveDrab","6B8E23","オリーブドラブ"],["Orange","FFA500","オレンジ（橙色）"],["OrangeRed","FF4500","オレンジレッド"],["Orchid","DA70D6","オーキッド（蘭色）"],["PaleGoldenRod","EEE8AA","ペールゴールデンロッド"],["PaleGreen","98FB98","ペールグリーン"],["PaleTurquoise","AFEEEE","ペールターコイズ"],["PaleVioletRed","DB7093","ペールバイオレットレッド"],["PapayaWhip","FFEFD5","パパイヤホイップ"],["PeachPuff","FFDAB9","ピーチパフ"],["Peru","CD853F","ペルー"],["Pink","FFC0CB","ピンク（桃色）"],["Plum","DDA0DD","プラム（梅色）"],["PowderBlue","B0E0E6","パウダーブルー"],["Purple","800080","紫（パープル）"],["RebeccaPurple","663399","レベッカパープル"],["Red","FF0000","赤（レッド）"],["RosyBrown","BC8F8F","ロージーブラウン"],["RoyalBlue","4169E1","ロイヤルブルー"],["SaddleBrown","8B4513","サドルブラウン"],["Salmon","FA8072","サーモン"],["SandyBrown","F4A460","サンディブラウン"],["SeaGreen","2E8B57","シーグリーン"],["SeaShell","FFF5EE","シーシェル"],["Sienna","A0522D","シエナ"],["Silver","C0C0C0","銀色（シルバー）"],["SkyBlue","87CEEB","スカイブルー（空色）"],["SlateBlue","6A5ACD","スレートブルー"],["SlateGray","708090","スレートグレー"],["Snow","FFFAFA","スノー（雪色）"],["SpringGreen","00FF7F","スプリンググリーン"],["SteelBlue","4682B4","スチールブルー"],["Tan","D2B48C","タン"],["Teal","008080","ティール"],["Thistle","D8BFD8","シスル（あざみ色）"],["Tomato","FF6347","トマト色"],["Turquoise","40E0D0","ターコイズ（トルコ石色）"],["Violet","EE82EE","バイオレット（すみれ色）"],["Wheat","F5DEB3","ウィート（小麦色）"],["White","FFFFFF","白（ホワイト）"],["WhiteSmoke","F5F5F5","ホワイトスモーク"],["Yellow","FFFF00","黄色（イエロー）"],["YellowGreen","9ACD32","イエローグリーン（黄緑）"],["Grey","808080","グレイ（灰色）"],["DarkGrey","A9A9A9","ダークグレイ"],["DarkSlateGrey","2F4F4F","ダークスレートグレイ"],["DimGrey","696969","ディムグレイ"],["LightGrey","D3D3D3","ライトグレイ"],["LightSlateGrey","778899","ライトスレートグレイ"],["SlateGrey","708090","スレートグレイ"]];
+/* JIS慣用色名 (JIS Z 8102) : [色名, HEX] — Wikipedia「JIS慣用色名」掲載のRGB値がある267色（金色・銀色はRGB値なしのため除く） */
+var JIS_NAMES=[["とき色","F9A1D0"],["つつじ色","CB4B94"],["桜色","FFDBED"],["ばら色","D34778"],["からくれない","E3557F"],["さんご色","FF87A0"],["紅梅色","E08899"],["桃色","E38698"],["紅色","BD1E48"],["紅赤","B92946"],["えんじ","AE3846"],["蘇芳","974B52"],["茜色","A0283A"],["赤","BF1E33"],["朱色","ED514E"],["紅樺色","A14641"],["紅緋","EE5145"],["鉛丹色","D3503C"],["紅海老茶","703B32"],["とび色","7D483E"],["小豆色","946259"],["弁柄色","8A4031"],["海老茶","6D3D33"],["金赤","ED542A"],["赤茶","B15237"],["赤錆色","923A21"],["黄丹","EF6D3E"],["赤橙","ED551B"],["柿色","E06030"],["肉桂色","B97761"],["樺色","BD4A1D"],["れんが色","974E33"],["錆色","664134"],["桧皮色","8A604F"],["栗色","754C38"],["黄赤","E45E00"],["たいしゃ","BA6432"],["らくだ色","B67A52"],["黄茶","BB6421"],["肌色","F4BE9B"],["橙色","FD7E00"],["灰茶","866955"],["茶色","734E30"],["焦茶","594639"],["こうじ色","FFA75E"],["杏色","DDA273"],["蜜柑色","FA8000"],["褐色","763900"],["土色","A96E2D"],["小麦色","D9A46D"],["こはく色","C67400"],["金茶","C47600"],["卵色","FABE6F"],["山吹色","FFA500"],["黄土色","C18A39"],["朽葉色","897868"],["ひまわり色","FFB500"],["うこん色","FCAC00"],["砂色","C9B9A8"],["芥子色","CDA966"],["黄色","FFBE00"],["たんぽぽ色","FFBE00"],["鶯茶","70613A"],["中黄","FAD43A"],["刈安色","EED67E"],["きはだ色","D9CB65"],["みる色","736F55"],["ひわ色","C2C05C"],["鶯色","71714A"],["抹茶色","BDBF92"],["黄緑","B9C42F"],["苔色","7A7F46"],["若草色","A9B735"],["萌黄","96AA3D"],["草色","72814B"],["若葉色","AFC297"],["松葉色","6E815C"],["白緑","CADBCF"],["緑","4DB56A"],["常磐色","357C4C"],["緑青色","5F836D"],["千歳緑","4A6956"],["深緑","005731"],["もえぎ色","15543B"],["若竹色","49A581"],["青磁色","80AA9F"],["青竹色","7AAAAC"],["鉄色","244344"],["青緑","0090A8"],["錆浅葱","6C8D9B"],["水浅葱","7A99AA"],["新橋色","69AAC6"],["浅葱色","0087AA"],["白群","84B5CF"],["納戸色","166A88"],["かめのぞき","8CB4CE"],["水色","A9CEEC"],["藍鼠","5E7184"],["空色","95C0EC"],["青","0067C0"],["藍色","2E4B71"],["濃藍","20324E"],["勿忘草色","92AFE4"],["露草色","3D7CCE"],["はなだ色","3C639B"],["紺青","3D496B"],["るり色","3451A4"],["るり紺","324784"],["紺色","333C5E"],["かきつばた色","4C5DAB"],["勝色","383C57"],["群青色","414FA3"],["鉄紺","232538"],["藤納戸","6869A8"],["ききょう色","4A49AD"],["紺藍","35357D"],["藤色","A09BD8"],["藤紫","948BDB"],["青紫","704CBC"],["菫色","6D52AB"],["鳩羽色","675D7E"],["しょうぶ色","7051AA"],["江戸紫","5F4C86"],["紫","A260BF"],["古代紫","775686"],["なす紺","47384F"],["紫紺","402949"],["あやめ色","C27BC8"],["牡丹色","C24DAE"],["赤紫","C54EA0"],["白","F1F1F1"],["胡粉色","F2E8EC"],["生成り色","F0E2E0"],["象牙色","E3D4CA"],["銀鼠","A0A0A0"],["茶鼠","9F9190"],["鼠色","868686"],["利休鼠","787C7A"],["鉛色","797A88"],["灰色","797979"],["すす竹色","605448"],["黒茶","3E2E28"],["墨","313131"],["黒","262626"],["鉄黒","262626"],["ローズピンク","EF93B6"],["コチニールレッド","AF3168"],["ルビーレッド","B91E68"],["ワインレッド","83274E"],["バーガンディー","452A35"],["オールドローズ","C97F96"],["ローズ","D94177"],["ストロベリー","BB1E5E"],["コーラルレッド","FF87A0"],["ピンク","EB97A8"],["ボルドー","55353B"],["ベビーピンク","FFC9D2"],["ポピーレッド","DD4157"],["シグナルレッド","CE314A"],["カーマイン","BE1E3E"],["レッド","DE424C"],["トマトレッド","DE424C"],["マルーン","682A2B"],["バーミリオン","ED514E"],["スカーレット","DE4335"],["テラコッタ","AC5647"],["サーモンピンク","FFA594"],["シェルピンク","FBCCC3"],["ネールピンク","F1BEB1"],["チャイニーズレッド","FF5D20"],["キャロットオレンジ","CC572C"],["バーントシェンナ","A8593C"],["チョコレート","52372F"],["カーキー","9A753A"],["ブロンド","E3B466"],["ココアブラウン","754C38"],["ピーチ","EBC0AF"],["ローシェンナ","BB6421"],["オレンジ","FD7E00"],["ブラウン","734E31"],["アプリコット","DDA273"],["タン","A56F3F"],["マンダリンオレンジ","FD951E"],["コルク","A58161"],["エクルベイジュ","F8CFAE"],["ゴールデンイエロー","F39A38"],["マリーゴールド","FFA000"],["バフ","C5996D"],["アンバー","B37D40"],["ブロンズ","815A2B"],["ベージュ","C1AB96"],["イエローオーカー","C18A39"],["バーントアンバー","5B462A"],["セピア","4A3B2A"],["ネープルスイエロー","F2C26B"],["レグホーン","E1C59B"],["ローアンバー","7F5C13"],["クロムイエロー","FFBC00"],["イエロー","FFCC00"],["クリームイエロー","E8D5AF"],["ジョンブリアン","FFCC00"],["カナリヤ","F7D54E"],["オリーブドラブ","68624E"],["オリーブ","605627"],["レモンイエロー","E8C800"],["オリーブグリーン","565838"],["シャトルーズグリーン","BDD458"],["リーフグリーン","879D4E"],["グラスグリーン","7B8D41"],["シーグリーン","9AB961"],["アイビーグリーン","516A39"],["アップルグリーン","B0D3A8"],["ミントグリーン","81CC91"],["グリーン","2A9B50"],["コバルトグリーン","5DC288"],["エメラルドグリーン","4DA573"],["マラカイトグリーン","008047"],["ボトルグリーン","264435"],["フォレストグリーン","3E795C"],["ビリジアン","156F5C"],["ビリヤードグリーン","004840"],["ピーコックグリーン","007F91"],["ナイルブルー","5190A4"],["ピーコックブルー","00708B"],["ターコイズブルー","399ECC"],["マリンブルー","005175"],["ホリゾンブルー","91B2D2"],["シアン","219DDD"],["スカイブルー","95C0EC"],["セルリアンブルー","0B74AF"],["ベビーブルー","ABBDDA"],["サックスブルー","627DA1"],["ブルー","3170B9"],["コバルトブルー","2863AB"],["アイアンブルー","3D496B"],["プルシャンブルー","3D496B"],["ミッドナイトブルー","00152D"],["ヒヤシンス","7586BB"],["ネービーブルー","333C5E"],["ウルトラマリンブルー","414FA3"],["オリエンタルブルー","37438F"],["ウィスタリア","776ED2"],["パンジー","40317E"],["ヘリオトロープ","836DC5"],["バイオレット","6D52AB"],["ラベンダー","9E8EAE"],["モーブ","835FA8"],["ライラック","C2A2DA"],["オーキッド","C7A1D7"],["パープル","A260BF"],["マゼンタ","C949A2"],["チェリーピンク","CF61A5"],["ローズレッド","C74F90"],["ホワイト","F1F1F1"],["スノーホワイト","F1F1F1"],["アイボリー","E3D4CA"],["スカイグレイ","BABAC6"],["パールグレイ","ADADAD"],["シルバーグレイ","A0A0A0"],["アッシュグレイ","939393"],["ローズグレイ","93848B"],["グレイ","797979"],["スチールグレイ","736C79"],["スレートグレイ","56555E"],["チャコールグレイ","4E4854"],["ランプブラック","1C1C1C"],["ブラック","1C1C1C"]];
+/* ---------- settings: nearest-name standard (default = JIS), persisted ---------- */
+var SETTINGS_KEY="colorapp.settings.v1";
+var nameStandard="jis"; /* "jis" | "css" */
+var showFab=true; /* floating settings button visibility */
+var themeColor=null; /* custom accent color for selected buttons (HEX) or null = default */
+function loadSettings(){
+  try{
+    var raw=localStorage.getItem(SETTINGS_KEY);
+    if(raw){ var d=JSON.parse(raw); if(d){ if(d.nameStandard==="jis"||d.nameStandard==="css") nameStandard=d.nameStandard; if(typeof d.showFab==="boolean") showFab=d.showFab; if(typeof d.themeColor==="string"&&hexToRgb(d.themeColor)) themeColor="#"+d.themeColor.replace(/^#/,"").toUpperCase(); } }
+  }catch(e){}
+}
+function saveSettings(){
+  try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify({nameStandard:nameStandard,showFab:showFab,themeColor:themeColor})); }catch(e){}
+}
+function effectiveAccent(){
+  if(themeColor) return themeColor;
+  var dark=false;
+  try{ dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches; }catch(e){}
+  return dark?"#F2F2EE":"#1A1A18";
+}
+function applyTheme(){
+  var root=document.documentElement;
+  if(themeColor){
+    var rgb=hexToRgb(themeColor);
+    root.style.setProperty("--accent",themeColor);
+    if(rgb) root.style.setProperty("--accent-fg",textOn(rgb));
+  }else{
+    root.style.removeProperty("--accent");
+    root.style.removeProperty("--accent-fg");
+  }
+  var sw=document.getElementById("themeSwatch"), hx=document.getElementById("themeHex");
+  if(sw) sw.style.background=effectiveAccent();
+  if(hx) hx.textContent=effectiveAccent()+(themeColor?"":"（初期の色）");
+}
+function standardLabel(){ return nameStandard==="css" ? "CSSカラー148色" : "JIS慣用色名"; }
+function activeNameList(){
+  if(nameStandard==="css") return CSS_NAMES.map(function(cn){ return {ja:cn[2],hex:"#"+cn[1]}; });
+  return JIS_NAMES.map(function(cn){ return {ja:cn[0],hex:"#"+cn[1]}; });
+}
+function nearestColors(rgb,n){
+  var arr=activeNameList().map(function(cn){
+    var c=hexToRgb(cn.hex);
+    return {hex:cn.hex,ja:cn.ja,dist:colorDist(rgb,c),pct:similarityPct(rgb,c)};
+  });
+  arr.sort(function(a,b){return a.dist-b.dist;});
+  return arr.slice(0,n);
+}
+function updateStandardUI(){
+  var labels=document.querySelectorAll(".stdNameLabel");
+  for(var i=0;i<labels.length;i++) labels[i].textContent=standardLabel();
+  var now=el("stdNowLabel");
+  if(now) now.textContent=nameStandard==="css" ? "CSSカラー（148色）" : "JIS規格（JIS慣用色名）";
+  var bj=el("setStdJis"), bc=el("setStdCss");
+  if(bj) bj.classList.toggle("active",nameStandard==="jis");
+  if(bc) bc.classList.toggle("active",nameStandard==="css");
+  var ft=el("setFabToggle");
+  if(ft){
+    ft.classList.toggle("on",showFab);
+    ft.setAttribute("aria-checked",showFab?"true":"false");
+    var fs=el("fabState");
+    if(fs) fs.textContent=showFab?"オン（右下に設定ボタンを表示）":"オフ（右下のボタンは非表示。タブの「設定」から開けます）";
+  }
+}
+function applyFabVisibility(){
+  var b=el("gearBtn");
+  if(b) b.style.display=showFab?"":"none";
+}
+function nearestName(rgb){ return nearestColors(rgb,1)[0]; }
+
+/* ---------- state ---------- */
+var state={h:217,s:0.83,v:0.96}; /* HSV source of truth */
+var historyList=[];
+var lastHistHex="";
+
+/* ---------- library (folders + saved colors), persisted in this browser ---------- */
+var LS_KEY="colorapp.library.v1";
+var DEFAULT_FOLDER_ID="folder-default";
+var library={folders:[{id:DEFAULT_FOLDER_ID,name:"お気に入り"}],colors:[]};
+var libFilter=DEFAULT_FOLDER_ID;
+function loadLibrary(){
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(raw){
+      var d=JSON.parse(raw);
+      if(d&&Array.isArray(d.folders)&&Array.isArray(d.colors)){
+        library.folders=d.folders.filter(function(f){return f&&f.id&&f.name;});
+        library.colors=d.colors.filter(function(c){return c&&c.id&&hexToRgb(c.hex);});
+        if(!library.folders.length) library.folders=[{id:DEFAULT_FOLDER_ID,name:"お気に入り"}];
+        if(!library.folders.some(function(f){return f.id===DEFAULT_FOLDER_ID;})) library.folders.unshift({id:DEFAULT_FOLDER_ID,name:"お気に入り"});
+        library.colors.forEach(function(c){ if(!library.folders.some(function(f){return f.id===c.folderId;})) c.folderId=DEFAULT_FOLDER_ID; });
+        library.seededJis=!!d.seededJis;
+        library.seededCss=!!d.seededCss;
+        return;
+      }
+    }
+  }catch(e){}
+  library={folders:[{id:DEFAULT_FOLDER_ID,name:"お気に入り"}],colors:[]};
+}
+function saveLibrary(){
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(library)); }catch(e){}
+}
+var JIS_FOLDER_ID="folder-jis";
+var CSS_FOLDER_ID="folder-css";
+function ensureSeed(){
+  var changed=false;
+  if(!library.seededJis){
+    if(!library.folders.some(function(f){return f.id===JIS_FOLDER_ID;})) library.folders.push({id:JIS_FOLDER_ID,name:"JIS慣用色"});
+    JIS_NAMES.forEach(function(cn,i){ library.colors.push({id:"jis-"+i,hex:"#"+cn[1],name:cn[0],folderId:JIS_FOLDER_ID}); });
+    library.seededJis=true; changed=true;
+  }
+  if(!library.seededCss){
+    if(!library.folders.some(function(f){return f.id===CSS_FOLDER_ID;})) library.folders.push({id:CSS_FOLDER_ID,name:"CSSカラー"});
+    CSS_NAMES.forEach(function(cn,i){ library.colors.push({id:"css-"+i,hex:"#"+cn[1],name:cn[2],folderId:CSS_FOLDER_ID}); });
+    library.seededCss=true; changed=true;
+  }
+  if(!library.seededCssV2){
+    var addedCss=false;
+    CSS_NAMES.forEach(function(cn,i){
+      var cid="css-"+i;
+      if(!library.colors.some(function(c){return c.id===cid;})){
+        if(!library.folders.some(function(f){return f.id===CSS_FOLDER_ID;})) library.folders.push({id:CSS_FOLDER_ID,name:"CSSカラー"});
+        library.colors.push({id:cid,hex:"#"+cn[1],name:cn[2],folderId:CSS_FOLDER_ID});
+        addedCss=true;
+      }
+    });
+    library.seededCssV2=true;
+    if(addedCss) changed=true;
+  }
+  if(changed) saveLibrary();
+}
+function folderName(id){
+  var f=library.folders.filter(function(x){return x.id===id;})[0];
+  return f?f.name:"お気に入り";
+}
+function newId(prefix){ return prefix+"-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1e6).toString(36); }
+
+/* ---------- toast / copy ---------- */
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},1800);
+}
+function copyText(txt,label){
+  function done(){ toast((label||"コピー")+"しました："+txt); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(function(){fallback();});
+  } else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy"); done();}catch(e){ toast("コピーできませんでした"); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ---------- elements ---------- */
+function el(id){return document.getElementById(id);}
+var svCanvas=el("svCanvas"), svCtx=svCanvas.getContext("2d"), svThumb=el("svThumb"), svWrap=el("svWrap");
+
+function currentRgb(){ return hsvToRgb(state.h,state.s,state.v); }
+function currentHex(){ var c=currentRgb(); return rgbToHex(c.r,c.g,c.b); }
+
+function drawSV(){
+  var w=svCanvas.width,h=svCanvas.height;
+  var base=hsvToRgb(state.h,1,1);
+  svCtx.fillStyle="rgb("+base.r+","+base.g+","+base.b+")";
+  svCtx.fillRect(0,0,w,h);
+  var gw=svCtx.createLinearGradient(0,0,w,0);
+  gw.addColorStop(0,"rgba(255,255,255,1)"); gw.addColorStop(1,"rgba(255,255,255,0)");
+  svCtx.fillStyle=gw; svCtx.fillRect(0,0,w,h);
+  var gb=svCtx.createLinearGradient(0,0,0,h);
+  gb.addColorStop(0,"rgba(0,0,0,0)"); gb.addColorStop(1,"rgba(0,0,0,1)");
+  svCtx.fillStyle=gb; svCtx.fillRect(0,0,w,h);
+  svThumb.style.left=(state.s*100)+"%";
+  svThumb.style.top=((1-state.v)*100)+"%";
+  svThumb.style.background=currentHex();
+}
+
+/* ---------- circular color wheel (shared by main + modal pickers) ---------- */
+function wheelGeomFor(size){
+  var c=size/2, R=size/2-8, ringW=Math.round(R*0.30), rMid=R-ringW/2, rDisc=R-ringW-size*0.035;
+  return {c:c,R:R,ringW:ringW,rMid:rMid,rDisc:rDisc,size:size};
+}
+function paintWheel(canvas,hue,s,v,hueThumb,svThumbEl){
+  if(!canvas) return;
+  var ctx=canvas.getContext("2d"), size=canvas.width, g=wheelGeomFor(size), a, col;
+  canvas._geom=g;
+  ctx.clearRect(0,0,size,size);
+  /* hue ring: hue 0 at right, increasing counterclockwise */
+  ctx.lineWidth=g.ringW;
+  for(a=0;a<360;a+=3){
+    col=hsvToRgb(a,1,1);
+    ctx.strokeStyle="rgb("+col.r+","+col.g+","+col.b+")";
+    ctx.beginPath();
+    ctx.arc(g.c,g.c,g.rMid, (-(a+4))*Math.PI/180, (-a+1)*Math.PI/180);
+    ctx.stroke();
+  }
+  /* inner SV disc: saturation left->right, value top->bottom */
+  var base=hsvToRgb(hue,1,1);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(g.c,g.c,g.rDisc,0,Math.PI*2); ctx.clip();
+  ctx.fillStyle="rgb("+base.r+","+base.g+","+base.b+")";
+  ctx.fillRect(g.c-g.rDisc,g.c-g.rDisc,g.rDisc*2,g.rDisc*2);
+  var gw=ctx.createLinearGradient(g.c-g.rDisc,0,g.c+g.rDisc,0);
+  gw.addColorStop(0,"rgba(255,255,255,1)"); gw.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=gw; ctx.fillRect(g.c-g.rDisc,g.c-g.rDisc,g.rDisc*2,g.rDisc*2);
+  var gb=ctx.createLinearGradient(0,g.c-g.rDisc,0,g.c+g.rDisc);
+  gb.addColorStop(0,"rgba(0,0,0,0)"); gb.addColorStop(1,"rgba(0,0,0,1)");
+  ctx.fillStyle=gb; ctx.fillRect(g.c-g.rDisc,g.c-g.rDisc,g.rDisc*2,g.rDisc*2);
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(g.c,g.c,g.rDisc,0,Math.PI*2);
+  ctx.strokeStyle="rgba(0,0,0,0.18)"; ctx.lineWidth=2; ctx.stroke();
+  /* thumbs */
+  var hr=(-hue)*Math.PI/180;
+  if(hueThumb){
+    hueThumb.style.left=((g.c+g.rMid*Math.cos(hr))/size*100)+"%";
+    hueThumb.style.top=((g.c+g.rMid*Math.sin(hr))/size*100)+"%";
+    var hc=hsvToRgb(hue,1,1);
+    hueThumb.style.background="rgb("+hc.r+","+hc.g+","+hc.b+")";
+  }
+  if(svThumbEl){
+    svThumbEl.style.left=((g.c+(s*2-1)*g.rDisc)/size*100)+"%";
+    svThumbEl.style.top=((g.c-(v*2-1)*g.rDisc)/size*100)+"%";
+    var sc=hsvToRgb(hue,s,v);
+    svThumbEl.style.background="rgb("+sc.r+","+sc.g+","+sc.b+")";
+  }
+}
+function drawWheel(){
+  paintWheel(el("wheelCanvas"),state.h,state.s,state.v,el("wheelHueThumb"),el("wheelSvThumb"));
+}
+function attachWheel(wrap,canvas,getSt,setFn){
+  if(!wrap||!canvas) return;
+  var dragging=false, mode="disc";
+  function pos(e){
+    var rect=canvas.getBoundingClientRect();
+    var g=canvas._geom||wheelGeomFor(canvas.width);
+    var x=(e.clientX-rect.left)/rect.width*canvas.width;
+    var y=(e.clientY-rect.top)/rect.height*canvas.height;
+    return {g:g,dx:x-g.c,dy:y-g.c};
+  }
+  function apply(e){
+    var p=pos(e), st=getSt();
+    var dist=Math.sqrt(p.dx*p.dx+p.dy*p.dy);
+    if(mode==="ring"){
+      var hue=(-Math.atan2(p.dy,p.dx)*180/Math.PI+360)%360;
+      setFn(hue,st.s,st.v);
+    }else{
+      var d=p.dx, dy=p.dy;
+      if(dist>p.g.rDisc&&dist>0){ var k=p.g.rDisc/dist; d*=k; dy*=k; }
+      setFn(st.h, clamp(d/p.g.rDisc/2+0.5,0,1), clamp(0.5-dy/p.g.rDisc/2,0,1));
+    }
+  }
+  wrap.addEventListener("pointerdown",function(e){
+    var p=pos(e);
+    var dist=Math.sqrt(p.dx*p.dx+p.dy*p.dy);
+    mode=dist>p.g.rDisc+(p.g.R-p.g.rDisc)/2 ? "ring" : "disc";
+    dragging=true;
+    try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
+    apply(e);
+    e.preventDefault();
+  });
+  wrap.addEventListener("pointermove",function(e){ if(dragging) apply(e); });
+  wrap.addEventListener("pointerup",function(){ dragging=false; });
+  wrap.addEventListener("pointercancel",function(){ dragging=false; });
+}
+function rangeBg(input,c1,c2){ input.style.background="linear-gradient(to right,"+c1+","+c2+")"; }
+
+function render(){
+  var rgb=currentRgb();
+  var hex=rgbToHex(rgb.r,rgb.g,rgb.b);
+  var hsl=rgbToHsl(rgb.r,rgb.g,rgb.b);
+  var cmyk=rgbToCmyk(rgb.r,rgb.g,rgb.b);
+  var name=nearestName(rgb);
+  var fg=textOn(rgb);
+
+  updateStandardUI();
+  /* current bar */
+  el("cbSw").style.background=hex;
+  el("cbHex").textContent=hex;
+  el("cbName").textContent="近い色名："+name.ja;
+
+  /* preview */
+  var pv=el("preview"); pv.style.background=hex; pv.style.color=fg;
+  el("pHex").textContent=hex;
+  el("pRgb").textContent="rgb("+rgb.r+", "+rgb.g+", "+rgb.b+")";
+  el("pName").textContent="近い色名："+name.ja+"（"+name.hex+"）";
+  el("hexSw").style.background=hex;
+  if(document.activeElement!==el("hexInput")) el("hexInput").value=hex;
+  el("nativePicker").value=hex.toLowerCase();
+
+  drawSV();
+  drawWheel();
+  el("hueSlider").value=Math.round(state.h);
+  el("hueVal").textContent=Math.round(state.h)+"°";
+
+  /* RGB */
+  el("rRange").value=rgb.r; el("gRange").value=rgb.g; el("bRange").value=rgb.b;
+  el("rNum").value=rgb.r; el("gNum").value=rgb.g; el("bNum").value=rgb.b;
+  rangeBg(el("rRange"),rgbToHex(0,rgb.g,rgb.b),rgbToHex(255,rgb.g,rgb.b));
+  rangeBg(el("gRange"),rgbToHex(rgb.r,0,rgb.b),rgbToHex(rgb.r,255,rgb.b));
+  rangeBg(el("bRange"),rgbToHex(rgb.r,rgb.g,0),rgbToHex(rgb.r,rgb.g,255));
+  /* HSL */
+  var H=Math.round(hsl.h),S=Math.round(hsl.s*100),L=Math.round(hsl.l*100);
+  el("hRange").value=H; el("sRange").value=S; el("lRange").value=L;
+  el("hNum").value=H; el("sNum").value=S; el("lNum").value=L;
+  el("hRange").style.background="linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)";
+  var s0=hslToRgb(hsl.h,0,hsl.l),s1=hslToRgb(hsl.h,1,hsl.l);
+  rangeBg(el("sRange"),rgbToHex(s0.r,s0.g,s0.b),rgbToHex(s1.r,s1.g,s1.b));
+  var l1=hslToRgb(hsl.h,hsl.s,0.5);
+  el("lRange").style.background="linear-gradient(to right,#000,"+rgbToHex(l1.r,l1.g,l1.b)+",#fff)";
+
+  /* codes */
+  var codes=[
+    ["HEX",hex,false],
+    ["RGB","rgb("+rgb.r+", "+rgb.g+", "+rgb.b+")",false],
+    ["RGB %","rgb("+Math.round(rgb.r/255*100)+"%, "+Math.round(rgb.g/255*100)+"%, "+Math.round(rgb.b/255*100)+"%)",false],
+    ["HSL","hsl("+H+", "+S+"%, "+L+"%)",false],
+    ["HSV","hsv("+Math.round(state.h)+", "+Math.round(state.s*100)+"%, "+Math.round(state.v*100)+"%)",false],
+    ["CMYK","cmyk("+cmyk.c+"%, "+cmyk.m+"%, "+cmyk.y+"%, "+cmyk.k+"%)",false],
+    ["色名",name.ja,true],
+    ["10進数",""+(rgb.r*65536+rgb.g*256+rgb.b),false]
+  ];
+  el("codeList").innerHTML=codes.map(function(c){
+    return '<div class="code-row"><div class="k">'+c[0]+'</div><div class="v'+(c[2]?" jp":"")+'">'+esc(c[1])+'</div><button class="copy-btn" data-copy="'+esc(c[1])+'">コピー</button></div>';
+  }).join("");
+  var btns=el("codeList").querySelectorAll(".copy-btn");
+  for(var i=0;i<btns.length;i++){ (function(b){ b.addEventListener("click",function(){ copyText(b.getAttribute("data-copy")); }); })(btns[i]); }
+
+  renderVariations(rgb,hsl);
+  renderPalettes(hsl);
+  renderSimilar(rgb,hsl);
+  renderGradient(hex);
+  if(hex!==lastHistHex){
+    lastHistHex=hex;
+    historyList=historyList.filter(function(x){return x!==hex;});
+    historyList.unshift(hex); if(historyList.length>24) historyList.length=24;
+    renderHistory();
+  }
+  updateContrastMain(hex);
+}
+
+function stripHTML(colors){
+  return colors.map(function(c){
+    var rgb=hexToRgb(c), fg=textOn(rgb);
+    return '<button data-hex="'+c+'" style="background:'+c+'" aria-label="'+c+'"><span style="color:'+fg+'">'+c+'</span></button>';
+  }).join("");
+}
+function bindStrip(container){
+  var bs=container.querySelectorAll("button[data-hex]");
+  for(var i=0;i<bs.length;i++){ (function(b){ b.addEventListener("click",function(){ setColor(b.getAttribute("data-hex")); toast("メインカラーにしました："+b.getAttribute("data-hex")); }); })(bs[i]); }
+}
+function renderVariations(rgb,hsl){
+  var base=rgbToHex(rgb.r,rgb.g,rgb.b),i,c;
+  var tints=[base];
+  for(i=1;i<=5;i++){ c=hslToRgb(hsl.h,hsl.s,clamp(hsl.l+(1-hsl.l)*i/5.5,0,1)); tints.push(rgbToHex(c.r,c.g,c.b)); }
+  tints=tints.filter(function(v,idx){return idx===0||v!==tints[idx-1];});
+  el("tintStrip").innerHTML=stripHTML(tints); bindStrip(el("tintStrip"));
+  var shades=[base];
+  for(i=1;i<=5;i++){ c=hslToRgb(hsl.h,hsl.s,clamp(hsl.l*(1-i/5.5),0,1)); shades.push(rgbToHex(c.r,c.g,c.b)); }
+  shades=shades.filter(function(v,idx){return idx===0||v!==shades[idx-1];});
+  el("shadeStrip").innerHTML=stripHTML(shades); bindStrip(el("shadeStrip"));
+  var tn=[];
+  for(i=3;i>=1;i--){ c=hslToRgb(hsl.h,hsl.s*(1-i*0.22),hsl.l); tn.push(rgbToHex(c.r,c.g,c.b)); }
+  tn.push(base);
+  for(i=1;i<=3;i++){ c=hslToRgb(hsl.h,hsl.s*(1-i*0.22),hsl.l); tn.push(rgbToHex(c.r,c.g,c.b)); }
+  tn=tn.filter(function(v,idx){return idx===0||v!==tn[idx-1];});
+  el("toneStrip").innerHTML=stripHTML(tn); bindStrip(el("toneStrip"));
+}
+function palColors(hsl,offsets){
+  return offsets.map(function(o){
+    var c=hslToRgb(hsl.h+o[0],clamp(hsl.s+(o[1]||0),0.04,1),clamp(hsl.l+(o[2]||0),0.06,0.94));
+    return rgbToHex(c.r,c.g,c.b);
+  });
+}
+function renderPalettes(hsl){
+  var groups=[
+    {name:"補色",note:"反対の色で強いコントラスト",colors:palColors(hsl,[[0],[180]])},
+    {name:"分割補色",note:"補色の両隣でバランスよく",colors:palColors(hsl,[[0],[150],[210]])},
+    {name:"類似色",note:"隣り合う色でまとまり感",colors:palColors(hsl,[[-60],[-30],[0],[30],[60]])},
+    {name:"トライアド（三色）",note:"120°ずつでカラフルに",colors:palColors(hsl,[[0],[120],[240]])},
+    {name:"テトラード（四色）",note:"90°ずつで多彩な組み合わせ",colors:palColors(hsl,[[0],[90],[180],[270]])},
+    {name:"モノクローム（単色）",note:"同じ色相で明度・彩度だけ変える",colors:[[0,0,-0.28],[0,-0.15,-0.14],[0,0,0],[0,-0.2,0.14],[0,-0.35,0.28]].map(function(o){var c=hslToRgb(hsl.h,clamp(hsl.s+o[1],0.04,1),clamp(hsl.l+o[2],0.06,0.94));return rgbToHex(c.r,c.g,c.b);})}
+  ];
+  el("palGroups").innerHTML=groups.map(function(g){
+    return '<div class="pal-group"><div class="pal-head"><b>'+g.name+'</b><span>'+g.note+'</span></div><div class="strip">'+stripHTML(g.colors)+'</div></div>';
+  }).join("");
+  bindStrip(el("palGroups"));
+}
+
+/* ---------- similar colors ---------- */
+function renderSimilar(rgb,hsl){
+  var near=nearestColors(rgb,13);
+  var top=near[0];
+  el("simTop").innerHTML=
+    '<div class="sim-top"><button class="sw" data-hex="'+top.hex+'" style="background:'+top.hex+'" aria-label="'+esc(top.ja)+'"></button>'+
+    '<div class="info"><div style="font-size:11px;font-weight:900;color:var(--muted)">一番近い色名</div>'+
+    '<div class="ja">'+esc(top.ja)+'</div>'+
+    '<div class="hx">'+top.hex+'</div></div>'+
+    '<span class="sim-score">近さ '+top.pct+'%</span></div>';
+  el("simGrid").innerHTML=near.slice(1).map(function(c){
+    return '<button class="sim-card" data-hex="'+c.hex+'"><div class="sw" style="background:'+c.hex+'"></div>'+
+      '<div class="body"><div class="ja">'+esc(c.ja)+'</div>'+
+      '<div class="hx">'+c.hex+'</div><div class="sc">近さ '+c.pct+'%</div></div></button>';
+  }).join("");
+  var pick=function(scope){
+    var bs=scope.querySelectorAll("[data-hex]");
+    for(var i=0;i<bs.length;i++){ (function(b){ b.addEventListener("click",function(){ setColor(b.getAttribute("data-hex")); toast("メインカラーにしました："+b.getAttribute("data-hex")); }); })(bs[i]); }
+  };
+  pick(el("simTop")); pick(el("simGrid"));
+  var tones=[];
+  [0.16,0.3,0.44,0.58,0.72,0.86].forEach(function(L){
+    var c=hslToRgb(hsl.h,clamp(hsl.s,0.05,1),L); tones.push(rgbToHex(c.r,c.g,c.b));
+  });
+  el("simToneStrip").innerHTML=stripHTML(tones); bindStrip(el("simToneStrip"));
+}
+
+/* ---------- set color ---------- */
+function setHsv(h,s,v){ state.h=((h%360)+360)%360; state.s=clamp(s,0,1); state.v=clamp(v,0,1); render(); }
+function setRgb(r,g,b){ var hsv=rgbToHsv(clamp(r,0,255),clamp(g,0,255),clamp(b,0,255)); if(hsv.s===0){hsv.h=state.h;} setHsv(hsv.h,hsv.s,hsv.v); }
+function setColor(hex){ var rgb=hexToRgb(hex); if(rgb) setRgb(rgb.r,rgb.g,rgb.b); }
+
+/* ---------- page switching ---------- */
+function scrollChipIntoView(container,btn){
+  if(!container||!btn) return;
+  var cr=container.getBoundingClientRect(), br=btn.getBoundingClientRect();
+  var delta=br.left-cr.left-(cr.width-br.width)/2;
+  if(Math.abs(delta)>4) container.scrollBy({left:delta,behavior:"smooth"});
+}
+function showPage(name){
+  var pages=document.querySelectorAll(".page");
+  for(var i=0;i<pages.length;i++){ pages[i].classList.toggle("active",pages[i].id==="page-"+name); }
+  var tabsEl=el("tabs");
+  var tabs=tabsEl.querySelectorAll("button");
+  var activeBtn=null;
+  for(var j=0;j<tabs.length;j++){ var on=tabs[j].getAttribute("data-page")===name; tabs[j].classList.toggle("active",on); if(on) activeBtn=tabs[j]; }
+  window.scrollTo({top:0,behavior:"smooth"});
+  scrollChipIntoView(tabsEl,activeBtn);
+}
+el("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-page]");
+  if(b) showPage(b.getAttribute("data-page"));
+});
+
+/* ---------- main picker type switch (one at a time) ---------- */
+function setMainPicker(mode){
+  var modes=["area","wheel","rgb","hsl","hex"];
+  for(var i=0;i<modes.length;i++){
+    var panel=el("mp-"+modes[i]);
+    if(panel) panel.style.display=modes[i]===mode?"block":"none";
+  }
+  var sw=el("mainPickerSwitch");
+  if(sw){
+    var bs=sw.querySelectorAll("button[data-mp]");
+    var activeBtn=null;
+    for(var j=0;j<bs.length;j++){ var on=bs[j].getAttribute("data-mp")===mode; bs[j].classList.toggle("active",on); if(on) activeBtn=bs[j]; }
+    scrollChipIntoView(sw,activeBtn);
+  }
+  if(mode==="area") drawSV();
+  if(mode==="wheel") drawWheel();
+}
+el("mainPickerSwitch").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-mp]");
+  if(b) setMainPicker(b.getAttribute("data-mp"));
+});
+
+/* ---------- editor events ---------- */
+var svDragging=false;
+function svFromEvent(e){
+  var rect=svCanvas.getBoundingClientRect();
+  var x=clamp((e.clientX-rect.left)/rect.width,0,1);
+  var y=clamp((e.clientY-rect.top)/rect.height,0,1);
+  setHsv(state.h,x,1-y);
+}
+svWrap.addEventListener("pointerdown",function(e){ svDragging=true; svWrap.setPointerCapture(e.pointerId); svFromEvent(e); });
+svWrap.addEventListener("pointermove",function(e){ if(svDragging) svFromEvent(e); });
+svWrap.addEventListener("pointerup",function(){ svDragging=false; });
+svWrap.addEventListener("pointercancel",function(){ svDragging=false; });
+el("hueSlider").addEventListener("input",function(){ setHsv(parseFloat(this.value),state.s,state.v); });
+attachWheel(el("wheelWrap"),el("wheelCanvas"),function(){ return state; },function(h,s,v){ setHsv(h,s,v); });
+
+function bindChan(rangeId,numId,fn){
+  el(rangeId).addEventListener("input",function(){ fn(parseFloat(this.value)); });
+  el(numId).addEventListener("change",function(){ var v=parseFloat(this.value); if(!isNaN(v)) fn(v); else render(); });
+}
+bindChan("rRange","rNum",function(v){ var c=currentRgb(); setRgb(v,c.g,c.b); });
+bindChan("gRange","gNum",function(v){ var c=currentRgb(); setRgb(c.r,v,c.b); });
+bindChan("bRange","bNum",function(v){ var c=currentRgb(); setRgb(c.r,c.g,v); });
+bindChan("hRange","hNum",function(v){ var c=currentRgb(); var hsl=rgbToHsl(c.r,c.g,c.b); var rgb=hslToRgb(v,hsl.s,hsl.l); setRgb(rgb.r,rgb.g,rgb.b); });
+bindChan("sRange","sNum",function(v){ var c=currentRgb(); var hsl=rgbToHsl(c.r,c.g,c.b); var rgb=hslToRgb(hsl.h,clamp(v,0,100)/100,hsl.l); setRgb(rgb.r,rgb.g,rgb.b); });
+bindChan("lRange","lNum",function(v){ var c=currentRgb(); var hsl=rgbToHsl(c.r,c.g,c.b); var rgb=hslToRgb(hsl.h,hsl.s,clamp(v,0,100)/100); setRgb(rgb.r,rgb.g,rgb.b); });
+
+el("hexInput").addEventListener("input",function(){
+  var rgb=hexToRgb(this.value.trim());
+  if(rgb) setRgb(rgb.r,rgb.g,rgb.b);
+});
+el("hexInput").addEventListener("change",function(){
+  var rgb=hexToRgb(this.value.trim());
+  if(rgb) setRgb(rgb.r,rgb.g,rgb.b); else { toast("HEXの形式が正しくありません（例：#FF8800）"); render(); }
+});
+el("hexInput").addEventListener("keydown",function(e){ if(e.key==="Enter") this.blur(); });
+el("nativePicker").addEventListener("input",function(){ setColor(this.value); });
+
+el("copyHexBtn").addEventListener("click",function(){ copyText(currentHex(),"HEX"); });
+el("cbCopy").addEventListener("click",function(){ copyText(currentHex(),"HEX"); });
+el("randomBtn").addEventListener("click",function(){
+  setHsv(Math.floor(Math.random()*360),0.35+Math.random()*0.6,0.35+Math.random()*0.6);
+});
+if(window.EyeDropper){
+  el("eyeBtn").style.display="";
+  el("eyeBtn").addEventListener("click",function(){
+    new EyeDropper().open().then(function(res){ setColor(res.sRGBHex); }).catch(function(){});
+  });
+}
+
+/* ---------- save / edit modal ---------- */
+var modalMode="create"; /* create | edit */
+var modalHex=null;
+var modalEditId=null;
+var modalFolderId=null;
+var modalFolderOpen=false;
+function updateFolderBtn(){
+  var nameEl=el("mFolderBtnName"), cntEl=el("mFolderBtnCnt");
+  if(nameEl) nameEl.textContent=folderName(modalFolderId);
+  if(cntEl){
+    var cnt=library.colors.filter(function(c){return c.folderId===modalFolderId;}).length;
+    cntEl.textContent=cnt+"色";
+  }
+  var btn=el("mFolderBtn");
+  if(btn){ btn.classList.toggle("open",modalFolderOpen); btn.setAttribute("aria-expanded",modalFolderOpen?"true":"false"); }
+  var panel=el("mFolderPanel");
+  if(panel) panel.style.display=modalFolderOpen?"block":"none";
+}
+function setFolderPanel(open){
+  modalFolderOpen=open;
+  if(!open){
+    var form=el("mFolderCreateForm"); if(form) form.style.display="none";
+    var cb=el("mFolderCreateBtn"); if(cb) cb.style.display="";
+  }
+  updateFolderBtn();
+}
+function fillFolderSelect(selectedId){
+  if(selectedId&&library.folders.some(function(f){return f.id===selectedId;})) modalFolderId=selectedId;
+  if(!modalFolderId||!library.folders.some(function(f){return f.id===modalFolderId;})) modalFolderId=library.folders.length?library.folders[0].id:DEFAULT_FOLDER_ID;
+  modalFolderOpen=false;
+  var form=el("mFolderCreateForm"); if(form) form.style.display="none";
+  var cb=el("mFolderCreateBtn"); if(cb) cb.style.display="";
+  renderModalFolderList();
+}
+function renderModalFolderList(){
+  var listEl=el("mFolderList");
+  if(!listEl) return;
+  listEl.innerHTML=library.folders.map(function(f){
+    var cnt=library.colors.filter(function(c){return c.folderId===f.id;}).length;
+    var active=f.id===modalFolderId;
+    return '<button type="button" class="folder-pick-item'+(active?" active":"")+'" data-mf="'+esc(f.id)+'" role="radio" aria-checked="'+(active?"true":"false")+'"><span class="fp-dot" aria-hidden="true"></span><span class="fp-name">'+esc(f.name)+'</span><span class="fp-cnt">'+cnt+'色</span><svg class="fp-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg></button>';
+  }).join("");
+  var bs=listEl.querySelectorAll("button[data-mf]");
+  for(var i=0;i<bs.length;i++){ (function(b){ b.addEventListener("click",function(){ modalFolderId=b.getAttribute("data-mf"); renderModalFolderList(); setFolderPanel(false); }); })(bs[i]); }
+  updateFolderBtn();
+  if(modalFolderOpen){
+    var act=listEl.querySelector(".folder-pick-item.active");
+    if(act&&typeof act.scrollIntoView==="function"){ try{ act.scrollIntoView({block:"nearest"}); }catch(e){} }
+  }
+}
+function createFolderInModal(){
+  var inp=el("mNewFolderName");
+  var v=(inp.value||"").trim();
+  if(!v){ toast("フォルダ名を入力してください"); inp.focus(); return; }
+  if(library.folders.some(function(f){return f.name===v;})){ toast("同じ名前のフォルダがすでにあります"); inp.focus(); inp.select(); return; }
+  var f={id:newId("f"),name:v};
+  library.folders.push(f);
+  saveLibrary(); renderLibrary();
+  modalFolderId=f.id;
+  inp.value="";
+  renderModalFolderList();
+  setFolderPanel(false);
+  toast("フォルダ「"+v+"」を作って選択しました");
+}
+function openSaveModal(hex,presetName){
+  modalMode="create"; modalEditId=null; modalHex=hex;
+  var rgb=hexToRgb(hex);
+  el("modalTitle").textContent="色を保存する";
+  el("mSw").style.background=hex;
+  el("mHex").textContent=hex;
+  el("mRgb").textContent=rgb?("rgb("+rgb.r+", "+rgb.g+", "+rgb.b+")"):"";
+  el("mName").value=presetName||(rgb?nearestName(rgb).ja:"");
+  if(el("mNewFolderName")) el("mNewFolderName").value="";
+  fillFolderSelect(DEFAULT_FOLDER_ID);
+  el("mDelete").style.display="none";
+  el("mSave").textContent="保存する";
+  el("modalBg").classList.add("open");
+  setTimeout(function(){ el("mName").select(); },50);
+}
+function openEditModal(item){
+  modalMode="edit"; modalEditId=item.id; modalHex=item.hex;
+  var rgb=hexToRgb(item.hex);
+  el("modalTitle").textContent="保存した色を編集";
+  el("mSw").style.background=item.hex;
+  el("mHex").textContent=item.hex;
+  el("mRgb").textContent=rgb?("rgb("+rgb.r+", "+rgb.g+", "+rgb.b+")"):"";
+  el("mName").value=item.name;
+  if(el("mNewFolderName")) el("mNewFolderName").value="";
+  fillFolderSelect(item.folderId);
+  el("mDelete").style.display="";
+  el("mSave").textContent="変更を保存";
+  el("modalBg").classList.add("open");
+  setTimeout(function(){ el("mName").select(); },50);
+}
+function closeModal(){ el("modalBg").classList.remove("open"); }
+el("mCancel").addEventListener("click",closeModal);
+el("modalBg").addEventListener("click",function(e){ if(e.target===this) closeModal(); });
+el("mFolderBtn").addEventListener("click",function(){ setFolderPanel(!modalFolderOpen); });
+el("mFolderCreateBtn").addEventListener("click",function(){
+  var form=el("mFolderCreateForm");
+  if(form) form.style.display="block";
+  this.style.display="none";
+  setTimeout(function(){ var inp=el("mNewFolderName"); if(inp) inp.focus(); },30);
+});
+el("mCreateFolderBtn").addEventListener("click",createFolderInModal);
+el("mNewFolderName").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); createFolderInModal(); } });
+el("mSave").addEventListener("click",function(){
+  var name=el("mName").value.trim();
+  if(!name){ toast("色の名前を入力してください"); el("mName").focus(); return; }
+  var fid=modalFolderId;
+  if(!fid||!library.folders.some(function(f){return f.id===fid;})) fid=library.folders.length?library.folders[0].id:DEFAULT_FOLDER_ID;
+  if(modalMode==="create"){
+    library.colors.unshift({id:newId("c"),hex:modalHex,name:name,folderId:fid});
+    saveLibrary(); renderLibrary();
+    closeModal();
+    toast("「"+folderName(fid)+"」に保存しました");
+    libFilter=fid; renderLibrary();
+  }else{
+    for(var i=0;i<library.colors.length;i++){
+      if(library.colors[i].id===modalEditId){ library.colors[i].name=name; library.colors[i].folderId=fid; }
+    }
+    saveLibrary(); renderLibrary(); closeModal();
+    toast("変更を保存しました");
+  }
+});
+el("mDelete").addEventListener("click",function(){
+  if(modalMode!=="edit") return;
+  library.colors=library.colors.filter(function(c){return c.id!==modalEditId;});
+  saveLibrary(); renderLibrary(); closeModal();
+  toast("削除しました");
+});
+el("cbSave").addEventListener("click",function(){ openSaveModal(currentHex()); });
+el("saveBtn2").addEventListener("click",function(){ openSaveModal(currentHex()); });
+
+/* ---------- library rendering ---------- */
+function renderLibrary(){
+  /* if the selected folder no longer exists, fall back to the first folder */
+  if(!library.folders.some(function(f){return f.id===libFilter;})) libFilter=library.folders.length?library.folders[0].id:DEFAULT_FOLDER_ID;
+  /* folder chips */
+  var chips='';
+  library.folders.forEach(function(f){
+    var cnt=library.colors.filter(function(c){return c.folderId===f.id;}).length;
+    chips+='<button data-f="'+esc(f.id)+'" class="'+(libFilter===f.id?"active":"")+'">'+esc(f.name)+'<span class="cnt">'+cnt+'</span></button>';
+  });
+  var fcEl=el("folderChips");
+  var prevScroll=fcEl.scrollLeft;
+  fcEl.innerHTML=chips;
+  fcEl.scrollLeft=prevScroll;
+  var cbs=fcEl.querySelectorAll("button[data-f]");
+  for(var i=0;i<cbs.length;i++){ (function(b){ b.addEventListener("click",function(){ libFilter=b.getAttribute("data-f"); renderLibrary(); }); })(cbs[i]); }
+  var activeChip=fcEl.querySelector("button.active");
+  if(activeChip) scrollChipIntoView(fcEl,activeChip);
+
+  /* folder tools (rename / delete) */
+  var tools=el("folderTools");
+  {
+    var f=library.folders.filter(function(x){return x.id===libFilter;})[0];
+    if(f){
+      tools.style.display="flex";
+      tools.innerHTML='<span class="ft-label">フォルダ「'+esc(f.name)+'」の操作</span>'+
+        '<input type="text" id="renameInput" value="'+esc(f.name)+'" maxlength="40" aria-label="フォルダ名">'+
+        '<button class="btn small" id="renameBtn">名前を変更</button>'+
+        (f.id!==DEFAULT_FOLDER_ID?'<button class="btn small danger" id="delFolderBtn">フォルダを削除</button>':"");
+      el("renameBtn").addEventListener("click",function(){
+        var v=el("renameInput").value.trim();
+        if(!v){ toast("フォルダ名を入力してください"); return; }
+        f.name=v; saveLibrary(); renderLibrary(); toast("フォルダ名を変更しました");
+      });
+      var delBtn=el("delFolderBtn");
+      if(delBtn){
+        var armed=false;
+        delBtn.addEventListener("click",function(){
+          if(!armed){ armed=true; delBtn.textContent="中の色は「お気に入り」へ移動します。本当に削除？"; return; }
+          library.colors.forEach(function(c){ if(c.folderId===f.id) c.folderId=DEFAULT_FOLDER_ID; });
+          library.folders=library.folders.filter(function(x){return x.id!==f.id;});
+          libFilter=DEFAULT_FOLDER_ID; saveLibrary(); renderLibrary();
+          toast("フォルダを削除しました");
+        });
+      }
+    } else { tools.style.display="none"; tools.innerHTML=""; }
+  }
+
+  /* color cards */
+  var list=library.colors.filter(function(c){ return c.folderId===libFilter; });
+  el("libEmpty").style.display=list.length?"none":"block";
+  el("libGrid").innerHTML=list.map(function(c){
+    return '<div class="lib-card"><div class="sw" data-use="'+esc(c.id)+'" style="background:'+c.hex+'" title="タップでメインカラーにする"></div>'+
+      '<div class="body"><div class="nm">'+esc(c.name)+'</div><div class="hx">'+c.hex+'</div>'+
+      '<div class="acts"><button class="main" data-use="'+esc(c.id)+'">使う</button><button data-copyc="'+esc(c.id)+'">コピー</button><button data-edit="'+esc(c.id)+'">編集</button><button class="del" data-delc="'+esc(c.id)+'">削除</button></div></div></div>';
+  }).join("");
+  var grid=el("libGrid");
+  function bindAttr(attr,fn){
+    var bs=grid.querySelectorAll("["+attr+"]");
+    for(var i=0;i<bs.length;i++){ (function(b){ b.addEventListener("click",function(){ fn(b.getAttribute(attr)); }); })(bs[i]); }
+  }
+  function findItem(id){ return library.colors.filter(function(c){return c.id===id;})[0]; }
+  bindAttr("data-use",function(id){ var it=findItem(id); if(it){ setColor(it.hex); showPage("create"); } });
+  bindAttr("data-copyc",function(id){ var it=findItem(id); if(it) copyText(it.hex,"色"); });
+  bindAttr("data-edit",function(id){ var it=findItem(id); if(it) openEditModal(it); });
+  bindAttr("data-delc",function(id){
+    library.colors=library.colors.filter(function(c){return c.id!==id;});
+    saveLibrary(); renderLibrary(); toast("削除しました");
+  });
+}
+el("createFolderBtn").addEventListener("click",function(){
+  var v=el("newFolderName").value.trim();
+  if(!v){ toast("フォルダ名を入力してください"); el("newFolderName").focus(); return; }
+  var f={id:newId("f"),name:v};
+  library.folders.push(f);
+  el("newFolderName").value="";
+  libFilter=f.id; saveLibrary(); renderLibrary();
+  toast("フォルダ「"+v+"」を作りました");
+});
+el("newFolderName").addEventListener("keydown",function(e){ if(e.key==="Enter") el("createFolderBtn").click(); });
+
+/* ---------- history ---------- */
+function renderHistory(){
+  el("histGrid").innerHTML=historyList.map(function(hex){
+    return '<div class="item"><button data-hex="'+hex+'" style="background:'+hex+'" aria-label="'+hex+'"></button><span>'+hex+'</span></div>';
+  }).join("");
+  el("histEmpty").style.display=historyList.length?"none":"block";
+  var bs=el("histGrid").querySelectorAll("button[data-hex]");
+  for(var i=0;i<bs.length;i++){ (function(b){ b.addEventListener("click",function(){ setColor(b.getAttribute("data-hex")); showPage("create"); }); })(bs[i]); }
+}
+
+/* ---------- contrast ---------- */
+var fgRgb={r:255,g:255,b:255}, bgRgb={r:59,g:130,b:246};
+function renderContrast(){
+  el("fgSwatch").style.background=rgbToHex(fgRgb.r,fgRgb.g,fgRgb.b);
+  el("bgSwatch").style.background=rgbToHex(bgRgb.r,bgRgb.g,bgRgb.b);
+  el("fgHex").textContent=rgbToHex(fgRgb.r,fgRgb.g,fgRgb.b);
+  el("bgHex").textContent=rgbToHex(bgRgb.r,bgRgb.g,bgRgb.b);
+  var pv=el("contrastPreview");
+  pv.style.background=rgbToHex(bgRgb.r,bgRgb.g,bgRgb.b); pv.style.color=rgbToHex(fgRgb.r,fgRgb.g,fgRgb.b);
+  var ratio=contrastRatio(fgRgb,bgRgb);
+  el("ratioNum").textContent=ratio.toFixed(2)+" : 1";
+  function badge(label,need){ var ok=ratio>=need; return '<span class="badge '+(ok?"ok":"ng")+'">'+label+" "+(ok?"合格":"不足")+"（"+need+":1）</span>"; }
+  el("wcagBadges").innerHTML=badge("AA・通常文字",4.5)+badge("AA・大きな文字",3)+badge("AAA・通常文字",7)+badge("AAA・大きな文字",4.5);
+}
+function updateContrastMain(hex){
+  grad1Hex=hex.toUpperCase();
+  renderGradient();
+}
+el("fgUseMain").addEventListener("click",function(){ fgRgb=currentRgb(); renderContrast(); });
+el("bgUseMain").addEventListener("click",function(){ bgRgb=currentRgb(); renderContrast(); });
+el("swapBtn").addEventListener("click",function(){ var t=fgRgb; fgRgb=bgRgb; bgRgb=t; renderContrast(); });
+
+/* ---------- gradient ---------- */
+var grad1Hex="#3B82F6", grad2Hex="#8B5CF6";
+function renderGradient(){
+  var g1=grad1Hex, g2=grad2Hex;
+  var ang=el("angleSlider").value;
+  el("g1Hex").textContent=g1; el("g2Hex").textContent=g2; el("angleVal").textContent=ang+"°";
+  el("g1Swatch").style.background=g1; el("g2Swatch").style.background=g2;
+  var css="linear-gradient("+ang+"deg, "+g1+", "+g2+")";
+  el("gradPreview").style.background=css;
+  el("gradCode").textContent="background: "+css+";";
+}
+el("angleSlider").addEventListener("input",function(){ renderGradient(); });
+el("copyGradBtn").addEventListener("click",function(){ copyText(el("gradCode").textContent,"CSS"); });
+
+/* ---------- in-app color picker (contrast / gradient) ---------- */
+var pickerTarget=null; /* fg | bg | g1 | g2 */
+var pState={h:217,s:0.83,v:0.96};
+var pFolderFilter="all";
+var PICKER_TITLES={fg:"文字色を選ぶ",bg:"背景色を選ぶ",g1:"グラデーションの色 1 を選ぶ",g2:"グラデーションの色 2 を選ぶ",theme:"テーマカラーを選ぶ"};
+var pCanvas=el("pSvCanvas"), pCtx=pCanvas.getContext("2d"), pThumb=el("pSvThumb"), pWrap=el("pSvWrap");
+function pickerCurrentHex(){
+  if(pickerTarget==="fg") return rgbToHex(fgRgb.r,fgRgb.g,fgRgb.b);
+  if(pickerTarget==="bg") return rgbToHex(bgRgb.r,bgRgb.g,bgRgb.b);
+  if(pickerTarget==="g1") return grad1Hex;
+  if(pickerTarget==="g2") return grad2Hex;
+  if(pickerTarget==="theme") return effectiveAccent();
+  return currentHex();
+}
+function pRgb(){ return hsvToRgb(pState.h,pState.s,pState.v); }
+function pHex(){ var c=pRgb(); return rgbToHex(c.r,c.g,c.b); }
+function drawPSV(){
+  var w=pCanvas.width,h=pCanvas.height;
+  var base=hsvToRgb(pState.h,1,1);
+  pCtx.fillStyle="rgb("+base.r+","+base.g+","+base.b+")";
+  pCtx.fillRect(0,0,w,h);
+  var gw=pCtx.createLinearGradient(0,0,w,0);
+  gw.addColorStop(0,"rgba(255,255,255,1)"); gw.addColorStop(1,"rgba(255,255,255,0)");
+  pCtx.fillStyle=gw; pCtx.fillRect(0,0,w,h);
+  var gb=pCtx.createLinearGradient(0,0,0,h);
+  gb.addColorStop(0,"rgba(0,0,0,0)"); gb.addColorStop(1,"rgba(0,0,0,1)");
+  pCtx.fillStyle=gb; pCtx.fillRect(0,0,w,h);
+  pThumb.style.left=(pState.s*100)+"%";
+  pThumb.style.top=((1-pState.v)*100)+"%";
+  pThumb.style.background=pHex();
+}
+function renderPicker(){
+  var rgb=pRgb(), hex=pHex();
+  el("pSw").style.background=hex;
+  el("pHexText").textContent=hex;
+  el("pRgbText").textContent="rgb("+rgb.r+", "+rgb.g+", "+rgb.b+")";
+  if(document.activeElement!==el("pHexInput")) el("pHexInput").value=hex;
+  el("pHue").value=Math.round(pState.h);
+  el("pHueVal").textContent=Math.round(pState.h)+"°";
+  el("pRRange").value=rgb.r; el("pGRange").value=rgb.g; el("pBRange").value=rgb.b;
+  el("pRNum").value=rgb.r; el("pGNum").value=rgb.g; el("pBNum").value=rgb.b;
+  rangeBg(el("pRRange"),rgbToHex(0,rgb.g,rgb.b),rgbToHex(255,rgb.g,rgb.b));
+  rangeBg(el("pGRange"),rgbToHex(rgb.r,0,rgb.b),rgbToHex(rgb.r,255,rgb.b));
+  rangeBg(el("pBRange"),rgbToHex(rgb.r,rgb.g,0),rgbToHex(rgb.r,rgb.g,255));
+  drawPSV();
+  drawPWheel();
+}
+function drawPWheel(){
+  paintWheel(el("pWheelCanvas"),pState.h,pState.s,pState.v,el("pWheelHueThumb"),el("pWheelSvThumb"));
+}
+function setPHsv(h,s,v){ pState.h=((h%360)+360)%360; pState.s=clamp(s,0,1); pState.v=clamp(v,0,1); renderPicker(); }
+function setPRgb(r,g,b){ var hsv=rgbToHsv(clamp(r,0,255),clamp(g,0,255),clamp(b,0,255)); if(hsv.s===0) hsv.h=pState.h; setPHsv(hsv.h,hsv.s,hsv.v); }
+function setModalPicker(mode){
+  var modes=["area","wheel","rgb","hex"];
+  for(var i=0;i<modes.length;i++){
+    var panel=el("pp-"+modes[i]);
+    if(panel) panel.style.display=modes[i]===mode?"block":"none";
+  }
+  var sw=el("modalPickerSwitch");
+  if(sw){
+    var bs=sw.querySelectorAll("button[data-pp]");
+    var activeBtn=null;
+    for(var j=0;j<bs.length;j++){ var on=bs[j].getAttribute("data-pp")===mode; bs[j].classList.toggle("active",on); if(on) activeBtn=bs[j]; }
+    scrollChipIntoView(sw,activeBtn);
+  }
+  if(mode==="area") renderPicker();
+  if(mode==="wheel") drawPWheel();
+}
+el("modalPickerSwitch").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-pp]");
+  if(b) setModalPicker(b.getAttribute("data-pp"));
+});
+function setPickerPane(pane){
+  el("pickerMakePane").style.display=pane==="make"?"block":"none";
+  el("pickerFolderPane").style.display=pane==="folder"?"block":"none";
+  el("pTabMake").classList.toggle("active",pane==="make");
+  el("pTabFolder").classList.toggle("active",pane==="folder");
+  if(pane==="make") renderPicker();
+  if(pane==="folder") renderPickerFolders();
+}
+function renderPickerFolders(){
+  var chips='<button data-pf="all" class="'+(pFolderFilter==="all"?"active":"")+'">すべて<span class="cnt">'+library.colors.length+'</span></button>';
+  library.folders.forEach(function(f){
+    var cnt=library.colors.filter(function(c){return c.folderId===f.id;}).length;
+    chips+='<button data-pf="'+esc(f.id)+'" class="'+(pFolderFilter===f.id?"active":"")+'">'+esc(f.name)+'<span class="cnt">'+cnt+'</span></button>';
+  });
+  var fc=el("pFolderChips"); fc.innerHTML=chips;
+  var cbs=fc.querySelectorAll("button[data-pf]");
+  for(var i=0;i<cbs.length;i++){ (function(b){ b.addEventListener("click",function(){ pFolderFilter=b.getAttribute("data-pf"); renderPickerFolders(); }); })(cbs[i]); }
+  var list=library.colors.filter(function(c){ return pFolderFilter==="all"||c.folderId===pFolderFilter; });
+  el("pFolderEmpty").style.display=list.length?"none":"block";
+  el("pFolderGrid").innerHTML=list.map(function(c){
+    return '<button class="pf-item" data-pick="'+esc(c.hex)+'" data-pname="'+esc(c.name)+'"><div class="sw" style="background:'+c.hex+'"></div><div class="body"><div class="nm">'+esc(c.name)+'</div><div class="hx">'+c.hex+'</div></div></button>';
+  }).join("");
+  var items=el("pFolderGrid").querySelectorAll("[data-pick]");
+  for(var j=0;j<items.length;j++){ (function(b){ b.addEventListener("click",function(){
+    applyPickerColor(b.getAttribute("data-pick"));
+    closePicker();
+    toast("「"+b.getAttribute("data-pname")+"」を選びました："+b.getAttribute("data-pick"));
+  }); })(items[j]); }
+}
+function applyPickerColor(hex){
+  var rgb=hexToRgb(hex); if(!rgb) return;
+  if(pickerTarget==="fg"){ fgRgb=rgb; renderContrast(); }
+  else if(pickerTarget==="bg"){ bgRgb=rgb; renderContrast(); }
+  else if(pickerTarget==="g1"){ grad1Hex=hex.toUpperCase(); renderGradient(); }
+  else if(pickerTarget==="g2"){ grad2Hex=hex.toUpperCase(); renderGradient(); }
+  else if(pickerTarget==="theme"){ themeColor=hex.toUpperCase(); saveSettings(); applyTheme(); }
+}
+function openPicker(target){
+  pickerTarget=target;
+  el("pickerTitle").textContent=PICKER_TITLES[target]||"色を選ぶ";
+  var rgb=hexToRgb(pickerCurrentHex());
+  if(rgb){ var hsv=rgbToHsv(rgb.r,rgb.g,rgb.b); if(hsv.s===0) hsv.h=pState.h; pState={h:hsv.h,s:hsv.s,v:hsv.v}; }
+  pFolderFilter="all";
+  el("pickerBg").classList.add("open");
+  setPickerPane("make");
+  setModalPicker("area");
+}
+function closePicker(){ el("pickerBg").classList.remove("open"); }
+el("pTabMake").addEventListener("click",function(){ setPickerPane("make"); });
+el("pTabFolder").addEventListener("click",function(){ setPickerPane("folder"); });
+el("pCancel").addEventListener("click",closePicker);
+el("pickerBg").addEventListener("click",function(e){ if(e.target===this) closePicker(); });
+el("pApply").addEventListener("click",function(){
+  var hex=pHex();
+  applyPickerColor(hex);
+  closePicker();
+  toast("色を設定しました："+hex);
+});
+el("pUseMain").addEventListener("click",function(){ var rgb=currentRgb(); setPRgb(rgb.r,rgb.g,rgb.b); });
+var pDragging=false;
+function pSvFromEvent(e){
+  var rect=pCanvas.getBoundingClientRect();
+  var x=clamp((e.clientX-rect.left)/rect.width,0,1);
+  var y=clamp((e.clientY-rect.top)/rect.height,0,1);
+  setPHsv(pState.h,x,1-y);
+}
+pWrap.addEventListener("pointerdown",function(e){ pDragging=true; pWrap.setPointerCapture(e.pointerId); pSvFromEvent(e); });
+pWrap.addEventListener("pointermove",function(e){ if(pDragging) pSvFromEvent(e); });
+pWrap.addEventListener("pointerup",function(){ pDragging=false; });
+pWrap.addEventListener("pointercancel",function(){ pDragging=false; });
+attachWheel(el("pWheelWrap"),el("pWheelCanvas"),function(){ return pState; },function(h,s,v){ setPHsv(h,s,v); });
+el("pHue").addEventListener("input",function(){ setPHsv(parseFloat(this.value),pState.s,pState.v); });
+function pBindChan(rangeId,numId,fn){
+  el(rangeId).addEventListener("input",function(){ fn(parseFloat(this.value)); });
+  el(numId).addEventListener("change",function(){ var v=parseFloat(this.value); if(!isNaN(v)) fn(v); else renderPicker(); });
+}
+pBindChan("pRRange","pRNum",function(v){ var c=pRgb(); setPRgb(v,c.g,c.b); });
+pBindChan("pGRange","pGNum",function(v){ var c=pRgb(); setPRgb(c.r,v,c.b); });
+pBindChan("pBRange","pBNum",function(v){ var c=pRgb(); setPRgb(c.r,c.g,v); });
+el("pHexInput").addEventListener("input",function(){ var rgb=hexToRgb(this.value.trim()); if(rgb) setPRgb(rgb.r,rgb.g,rgb.b); });
+el("pHexInput").addEventListener("change",function(){ var rgb=hexToRgb(this.value.trim()); if(!rgb){ toast("HEXの形式が正しくありません（例：#FF8800）"); renderPicker(); } });
+el("pHexInput").addEventListener("keydown",function(e){ if(e.key==="Enter") this.blur(); });
+el("fgSwatch").addEventListener("click",function(){ openPicker("fg"); });
+el("fgPick").addEventListener("click",function(){ openPicker("fg"); });
+el("bgSwatch").addEventListener("click",function(){ openPicker("bg"); });
+el("bgPick").addEventListener("click",function(){ openPicker("bg"); });
+el("g1Swatch").addEventListener("click",function(){ openPicker("g1"); });
+el("g1Pick").addEventListener("click",function(){ openPicker("g1"); });
+el("g2Swatch").addEventListener("click",function(){ openPicker("g2"); });
+el("g2Pick").addEventListener("click",function(){ openPicker("g2"); });
+
+/* ---------- image picker (drag loupe) ---------- */
+var imgCanvas=el("imgCanvas"), imgCtx=imgCanvas.getContext("2d"), pickedHex=null;
+var loupe=el("loupe"), loupeCanvas=el("loupeCanvas"), loupeCtx=loupeCanvas.getContext("2d"), loupeHexEl=el("loupeHex");
+var LOUPE_PX=240, LOUPE_ZOOM=12;
+function loadImageFile(file){
+  if(!file||!file.type||file.type.indexOf("image/")!==0){ toast("画像ファイルを選んでください"); return; }
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    var maxW=Math.min(img.naturalWidth,1000);
+    var scale=maxW/img.naturalWidth;
+    imgCanvas.width=maxW; imgCanvas.height=Math.round(img.naturalHeight*scale);
+    imgCtx.drawImage(img,0,0,imgCanvas.width,imgCanvas.height);
+    imgCanvas.style.display="block";
+    URL.revokeObjectURL(url);
+    toast("画像を読み込みました。画像の上をドラッグして色を取ってください");
+  };
+  img.onerror=function(){ toast("画像を読み込めませんでした"); URL.revokeObjectURL(url); };
+  img.src=url;
+}
+el("imgFile").addEventListener("change",function(){ loadImageFile(this.files[0]); });
+var dz=el("dropZone");
+dz.addEventListener("dragover",function(e){ e.preventDefault(); dz.style.borderColor="var(--text)"; });
+dz.addEventListener("dragleave",function(){ dz.style.borderColor=""; });
+dz.addEventListener("drop",function(e){ e.preventDefault(); dz.style.borderColor=""; if(e.dataTransfer.files.length) loadImageFile(e.dataTransfer.files[0]); });
+function sampleImageAt(clientX,clientY){
+  var rect=imgCanvas.getBoundingClientRect();
+  if(rect.width===0||rect.height===0) return null;
+  var x=clamp(Math.floor((clientX-rect.left)/rect.width*imgCanvas.width),0,imgCanvas.width-1);
+  var y=clamp(Math.floor((clientY-rect.top)/rect.height*imgCanvas.height),0,imgCanvas.height-1);
+  var d=imgCtx.getImageData(x,y,1,1).data;
+  return {x:x,y:y,r:d[0],g:d[1],b:d[2]};
+}
+function drawLoupe(s){
+  var size=LOUPE_PX, region=size/LOUPE_ZOOM, c=size/2, half=LOUPE_ZOOM/2;
+  loupeCtx.clearRect(0,0,size,size);
+  loupeCtx.fillStyle=rgbToHex(s.r,s.g,s.b);
+  loupeCtx.fillRect(0,0,size,size);
+  var srcX=s.x-region/2, srcY=s.y-region/2;
+  var cx=Math.max(0,srcX), cy=Math.max(0,srcY);
+  var cx2=Math.min(imgCanvas.width,srcX+region), cy2=Math.min(imgCanvas.height,srcY+region);
+  if(cx2>cx&&cy2>cy){
+    loupeCtx.imageSmoothingEnabled=false;
+    loupeCtx.drawImage(imgCanvas,cx,cy,cx2-cx,cy2-cy,(cx-srcX)*LOUPE_ZOOM,(cy-srcY)*LOUPE_ZOOM,(cx2-cx)*LOUPE_ZOOM,(cy2-cy)*LOUPE_ZOOM);
+  }
+  loupeCtx.beginPath();
+  loupeCtx.moveTo(c,8); loupeCtx.lineTo(c,c-half-4);
+  loupeCtx.moveTo(c,c+half+4); loupeCtx.lineTo(c,size-8);
+  loupeCtx.moveTo(8,c); loupeCtx.lineTo(c-half-4,c);
+  loupeCtx.moveTo(c+half+4,c); loupeCtx.lineTo(size-8,c);
+  loupeCtx.strokeStyle="rgba(0,0,0,.45)"; loupeCtx.lineWidth=3.4; loupeCtx.stroke();
+  loupeCtx.strokeStyle="rgba(255,255,255,.9)"; loupeCtx.lineWidth=1.8; loupeCtx.stroke();
+  loupeCtx.strokeStyle="rgba(0,0,0,.6)"; loupeCtx.lineWidth=3.4;
+  loupeCtx.strokeRect(c-half,c-half,LOUPE_ZOOM,LOUPE_ZOOM);
+  loupeCtx.strokeStyle="#fff"; loupeCtx.lineWidth=1.8;
+  loupeCtx.strokeRect(c-half,c-half,LOUPE_ZOOM,LOUPE_ZOOM);
+}
+function updatePick(clientX,clientY){
+  var s=sampleImageAt(clientX,clientY);
+  if(!s) return;
+  pickedHex=rgbToHex(s.r,s.g,s.b);
+  setColor(pickedHex);
+  var stageRect=el("imgStage").getBoundingClientRect();
+  var lx=clientX-stageRect.left, ly=clientY-stageRect.top;
+  loupe.style.left=lx+"px";
+  loupe.style.top=ly+"px";
+  loupe.classList.toggle("flip",ly<185);
+  loupeHexEl.textContent=pickedHex;
+  loupeHexEl.style.background=pickedHex;
+  loupeHexEl.style.color=textOn({r:s.r,g:s.g,b:s.b});
+  drawLoupe(s);
+}
+var imgDragging=false;
+imgCanvas.addEventListener("pointerdown",function(e){
+  imgDragging=true;
+  try{ imgCanvas.setPointerCapture(e.pointerId); }catch(err){}
+  loupe.classList.add("on");
+  updatePick(e.clientX,e.clientY);
+  e.preventDefault();
+});
+imgCanvas.addEventListener("pointermove",function(e){ if(imgDragging) updatePick(e.clientX,e.clientY); });
+function endImgPick(){ imgDragging=false; loupe.classList.remove("on"); }
+imgCanvas.addEventListener("pointerup",endImgPick);
+imgCanvas.addEventListener("pointercancel",endImgPick);
+
+/* ---------- settings page ---------- */
+function setNameStandard(v){
+  if(nameStandard===v) { updateStandardUI(); return; }
+  nameStandard=v;
+  saveSettings();
+  render();
+  toast("近い色名の基準を「"+(v==="css"?"CSSカラー（148色）":"JIS規格（JIS慣用色名）")+"」にしました");
+}
+el("setStdJis").addEventListener("click",function(){ setNameStandard("jis"); });
+el("setStdCss").addEventListener("click",function(){ setNameStandard("css"); });
+el("themePick").addEventListener("click",function(){ openPicker("theme"); });
+el("themeSwatch").addEventListener("click",function(){ openPicker("theme"); });
+el("themeReset").addEventListener("click",function(){
+  if(!themeColor){ toast("すでに初期の色です"); return; }
+  themeColor=null;
+  saveSettings();
+  applyTheme();
+  toast("テーマカラーを初期の色に戻しました");
+});
+el("gearBtn").addEventListener("click",function(){ showPage("settings"); });
+el("setFabToggle").addEventListener("click",function(){
+  showFab=!showFab;
+  saveSettings();
+  applyFabVisibility();
+  updateStandardUI();
+  toast(showFab?"右下の設定ボタンを表示にしました":"右下の設定ボタンを非表示にしました");
+});
+
+/* ---------- init ---------- */
+loadSettings();
+applyTheme();
+applyFabVisibility();
+loadLibrary();
+ensureSeed();
+render();
+renderContrast();
+renderGradient("#3B82F6");
+renderLibrary();
+renderHistory();
+</script>
+</body>
+</html>
