@@ -265,7 +265,7 @@ pre.csscode{background:#171716;color:#f5f5f0;border-radius:12px;padding:14px 16p
 .subhead:first-child{margin-top:0}
 
 /* modal */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:100;padding:0}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:130;padding:0}
 @media(min-width:640px){.modal-bg{align-items:center;padding:20px}}
 .modal-bg.open{display:flex}
 .modal{background:var(--surface);color:var(--text);border-radius:18px 18px 0 0;width:100%;max-width:440px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:88vh;overflow-y:auto}
@@ -292,6 +292,133 @@ pre.csscode{background:#171716;color:#f5f5f0;border-radius:12px;padding:14px 16p
 .set-opt .sw{margin-left:auto;flex:none;width:50px;height:30px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);position:relative;align-self:center}
 .set-opt .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--faint);transition:left .15s,background .15s}
 .set-opt.on .sw::after{left:23px;background:var(--accent)}
+
+/* home (start) screen: choose draw or make colors */
+.home-screen{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:28px 18px;overflow-y:auto}
+.home-screen.hidden{display:none}
+.home-inner{width:100%;max-width:600px;margin:auto}
+.home-title{font-size:27px;font-weight:900;margin:0 0 10px;text-align:center;letter-spacing:-.01em}
+.home-sub{color:var(--muted);font-size:14px;line-height:1.75;margin:0 0 26px;text-align:center}
+.home-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.home-cards{grid-template-columns:1fr}}
+.home-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px 20px;color:var(--text);min-height:0;width:100%}
+.home-card svg{width:40px;height:40px;display:block}
+.home-card b{font-size:20px;font-weight:900}
+.home-card span{font-size:13px;color:var(--muted);line-height:1.65}
+.home-card:active{transform:scale(.98)}
+
+/* drawing tool */
+.draw-toprow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tool-btns{display:flex;gap:8px;flex-wrap:wrap}
+.tool-btns button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:700;min-height:42px}
+.tool-btns button.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.draw-stage{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;line-height:0}
+#drawCanvas{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;background:#fff}
+.draw-zoomwrap{border:1px solid var(--line);border-radius:12px;overflow:auto;background:#fff;line-height:0;max-width:100%}
+.draw-inner{position:relative;width:100%}
+#drawOverlay{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.draw-group-label{font-size:12px;font-weight:900;color:var(--muted);margin:14px 0 6px}
+.draw-optrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 12px}
+.draw-opt-label{font-size:12.5px;font-weight:700;color:var(--muted)}
+#drawTextInput{flex:1;min-width:170px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--surface);color:var(--text);min-height:44px;font-family:inherit}
+#drawTextInput:focus{border-color:var(--text);outline:none}
+.num-input{width:96px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;background:var(--surface);color:var(--text);min-height:42px;font-family:"IBM Plex Mono",monospace}
+#drawPaste:disabled{opacity:.45;cursor:default}
+#drawUndo:disabled,#drawRedo:disabled{opacity:.45;cursor:default}
+/* works gallery (shown first on the draw page) */
+.works-new{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 18px}
+.work-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.work-card{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;color:var(--text);font-family:inherit;width:100%}
+.work-card:active{transform:scale(.98)}
+.work-thumb{background:#fff;line-height:0;border-bottom:1px solid var(--line)}
+.work-thumb img{width:100%;height:112px;object-fit:contain;display:block;background:#fff}
+.work-meta{padding:10px 12px 2px}
+.work-name{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.work-date{font-size:12px;color:var(--muted);margin-top:3px}
+.work-del{align-self:flex-start;margin:8px 12px 12px}
+.work-name-input{flex:1;min-width:130px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-weight:700;background:var(--surface);color:var(--text);min-height:44px;font-family:inherit}
+.work-name-input:focus{border-color:var(--text);outline:none}
+#workSaveState{font-size:12px;color:var(--muted);align-self:center}
+/* vertical floating toolbar + sub panel + layer panel */
+.draw-stagewrap{position:relative}
+.vtoolbar{position:absolute;left:10px;top:10px;bottom:10px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 28px rgba(0,0,0,.20);padding:7px 6px;overflow-y:auto;scrollbar-width:none}
+.vtoolbar::-webkit-scrollbar{display:none}
+.vt-tool{flex:none;width:44px;height:44px;border-radius:12px;border:none;background:transparent;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.vt-tool svg{width:23px;height:23px;display:block}
+.vt-tool.active{background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--line)}
+.vt-tool:disabled{opacity:.35;cursor:default}
+.vt-sep{flex:none;width:30px;height:1px;background:var(--line);margin:5px 0}
+.vt-colors{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:2px}
+.vt-stack{position:relative;width:44px;height:42px}
+.vt-c{position:absolute;width:29px;height:29px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+#drawSwatch{left:1px;bottom:0;z-index:2}
+#drawSwatch2{right:1px;top:0}
+.vt-swap{width:44px;height:27px;border:none;border-radius:9px;background:transparent;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.vt-swap svg{width:17px;height:17px;display:block}
+.vt-swap:active{background:var(--surface2)}
+.draw-subpanel{position:absolute;left:72px;top:10px;z-index:7;width:min(252px,74vw);max-height:calc(100% - 20px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.20);padding:12px 14px}
+.sp-head{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13.5px}
+.sp-close{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:16px;line-height:1;cursor:pointer;flex:none}
+.sp-sec{margin-top:12px}
+.sp-sec>label{font-size:12.5px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.sp-sec>label b{color:var(--text)}
+.sp-sec input[type=range]{width:100%}
+.sp-note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.65}
+.sp-color-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sp-color-row>span{font-size:12.5px;font-weight:700;flex:1;line-height:1.5}
+.sp-color-row .mono{color:var(--muted);font-weight:400}
+#drawTextInput{width:100%;box-sizing:border-box}
+.layer-panel{position:absolute;right:10px;top:10px;z-index:7;width:min(258px,80vw);max-height:calc(100% - 20px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.20);padding:12px 14px}
+.layer-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.layer-item{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:11px;border:1.5px solid var(--line);cursor:pointer;background:var(--surface)}
+.layer-item.active{border-color:var(--accent);background:var(--surface2)}
+.layer-eye{flex:none;width:33px;height:33px;border:none;border-radius:9px;background:transparent;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.layer-eye svg{width:19px;height:19px;display:block}
+.layer-eye.off{opacity:.45}
+.layer-thumb{flex:none;width:46px;height:33px;background:#fff;border:1px solid var(--line);border-radius:6px;object-fit:contain}
+.layer-name{flex:1;min-width:0;border:none;background:transparent;color:var(--text);font-size:13.5px;font-weight:700;font-family:inherit;padding:4px 2px}
+.layer-name:focus{outline:none;border-bottom:1.5px solid var(--text)}
+.layer-opct{flex:none;font-size:11.5px;color:var(--muted)}
+.layer-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:11px}
+.layer-btns button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:700;min-height:38px;cursor:pointer;font-family:inherit}
+.layer-btns button:active{background:var(--surface2)}
+.layer-opacity{margin-top:12px}
+.layer-opacity label{font-size:12.5px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.layer-opacity label b{color:var(--text)}
+.layer-opacity input[type=range]{width:100%}
+/* editor full-screen mode + draw settings panel */
+#drawEditor.fs{position:fixed;inset:0;z-index:120;background:var(--bg);display:flex !important;flex-direction:column;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));overflow:hidden}
+body.draw-fs-on{overflow:hidden}
+#drawEditor.fs .draw-toprow{flex:none;margin-bottom:10px}
+#drawEditor.fs .draw-stagewrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#drawEditor.fs .draw-zoomwrap{flex:1 1 auto;min-height:0}
+#drawBelowBtn{display:none}
+#drawEditor.fs #drawBelowBtn{display:inline-flex}
+#drawEditor.fs .draw-below{position:absolute;left:0;right:0;bottom:0;z-index:30;max-height:74%;overflow-y:auto;background:var(--surface);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.25);padding:6px 14px calc(16px + env(safe-area-inset-bottom,0px));display:none}
+#drawEditor.fs .draw-below.open{display:block}
+.draw-setpanel{position:absolute;right:10px;top:10px;z-index:7;width:min(276px,84vw);max-height:calc(100% - 20px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.20);padding:12px 14px}
+.dset-sec{margin-top:16px}
+.dset-title{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.05em;margin-bottom:4px}
+.dset-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border-top:1px solid var(--line);color:var(--text);text-align:left}
+.dset-title+.dset-row{border-top:none;padding-top:4px}
+button.dset-row{background:transparent;border-left:none;border-right:none;border-bottom:none;font-family:inherit;cursor:pointer;min-height:48px}
+.dset-row .tx{flex:1;min-width:0}
+.dset-row b{font-size:13.5px;display:block}
+.dset-row .d{font-size:12px;color:var(--muted);line-height:1.55;display:block;margin-top:2px}
+.dset-row .sw{margin-left:auto;flex:none;width:50px;height:30px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);position:relative;align-self:center}
+.dset-row .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--faint);transition:left .15s,background .15s}
+.dset-row.on .sw::after{left:23px;background:var(--accent)}
+.dset-row.col{display:block}
+.dset-row.col label{font-size:12.5px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.dset-row.col label b{color:var(--text);display:inline;font-size:12.5px}
+.dset-row.col input[type=range]{width:100%}
+.dset-zoom{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+.dset-zoom .zl{font-size:13px;min-width:46px;text-align:center}
+.dset-resize{display:block}
+.dset-resize .rz-labels{display:flex;gap:10px;flex-wrap:wrap}
+.dset-resize .rz-labels label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.dset-resize .tool-btns{margin:10px 0}
+.dset-resize .btn{width:100%;justify-content:center}
 footer{color:var(--faint);font-size:12.5px;text-align:center;padding:28px 0 0;line-height:1.8}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#171716;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.3);transition:transform .25s;z-index:200;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
@@ -299,10 +426,28 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;padding:28px 0 0;li
 </style>
 </head>
 <body>
+<div class="home-screen" id="homeScreen">
+  <div class="home-inner">
+    <h2 class="home-title">何をしますか？</h2>
+    <p class="home-sub">色を作るツールと、作った色で絵を描くツールが入っています。選んだあとも、上のタブでいつでも切り替えられます。</p>
+    <div class="home-cards">
+      <button class="home-card" id="homeDraw">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg>
+        <b>絵を描く</b>
+        <span>作った色やフォルダに保存した色をパレットにして、キャンバスに絵を描けます。描いた絵はPNG画像で保存できます。</span>
+      </button>
+      <button class="home-card" id="homeColor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7s6.5 6.9 6.5 11.1a6.5 6.5 0 1 1-13 0C5.5 9.6 12 2.7 12 2.7z"/></svg>
+        <b>色を作る</b>
+        <span>ピッカーで色を作って、カラーコードの確認や、名前を付けてフォルダへの保存ができます。</span>
+      </button>
+    </div>
+  </div>
+</div>
 <div class="wrap">
 <header class="top">
   <h1>色作成・確認アプリ</h1>
-  <p>色を作って、コードで確認して、フォルダに名前を付けて保存できるツールです。似ている色の表示、配色パターン、コントラスト比チェック、グラデーション作成、画像からの色抽出もできます。</p>
+  <p>色を作って、コードで確認して、フォルダに名前を付けて保存できるツールです。作った色で絵を描くこともできます。似ている色の表示、配色パターン、コントラスト比チェック、グラデーション作成、画像からの色抽出もできます。</p>
 </header>
 
 <div class="stickybar">
@@ -319,6 +464,7 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;padding:28px 0 0;li
   </div>
   <nav class="tabs" id="tabs">
     <button data-page="create" class="active">色を作る</button>
+    <button data-page="draw">絵を描く</button>
     <button data-page="codes">カラーコード</button>
     <button data-page="palettes">配色</button>
     <button data-page="similar">似ている色</button>
@@ -402,6 +548,208 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;padding:28px 0 0;li
           <p style="font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.6">右端の四角は端末標準のピッカーです。どちらで変えてもすべて連動します。</p>
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE: DRAW -->
+<section class="page" id="page-draw">
+  <div class="card">
+    <h2>絵を描く</h2>
+    <p class="desc">開くとまず作品の一覧（プレビュー）が表示されます。新しい作品を作るか、作った作品をタップすると編集画面が開きます。編集画面では、キャンバス左端の縦型ツールバーから道具（鉛筆・ブラシ・エアブラシ・直線・図形・消しゴム・塗りつぶし・スポイト・テキスト・範囲選択）を選び、色1／色2もツールバー下部で切り替えられます。レイヤー機能（追加・複製・削除・順番入れ替え・表示切り替え・不透明度・結合）も使えて、作品を保存するとレイヤー構成ごと残ります。描いた絵はPNG画像としても保存できます。編集画面は画面いっぱいに広がります。ツールバーの歯車ボタン（描画設定）から、全画面表示のオン／オフ、表示倍率、線のなめらかさ、エアブラシの濃さ、塗りつぶしの許容差、色1／色2、キャンバスサイズをまとめて設定できます。</p>
+    <div id="drawGallery">
+      <div class="subhead">作品</div>
+      <div class="works-new">
+        <button class="btn primary" data-newwork="1200x800">＋ 新しい作品（横長）</button>
+        <button class="btn" data-newwork="1000x1000">＋ 正方形の作品</button>
+        <button class="btn" data-newwork="800x1200">＋ 縦長の作品</button>
+      </div>
+      <div class="work-grid" id="worksGrid"></div>
+      <div class="empty" id="worksEmpty">まだ作品がありません。上のボタンから新しい作品を作れます。作品はこのブラウザに保存されるので、ページを閉じても残ります。</div>
+    </div>
+    <div id="drawEditor" style="display:none">
+    <div class="draw-toprow">
+      <button class="btn small" id="workBackBtn">← 作品一覧</button>
+      <input class="work-name-input" id="workNameInput" type="text" maxlength="40" aria-label="作品の名前">
+      <button class="btn small primary" id="workSaveBtn">作品を保存</button>
+      <span id="workSaveState"></span>
+      <button class="btn small" id="drawFullBtn">全画面にする</button>
+      <button class="btn small" id="drawBelowBtn">パレット・操作</button>
+      <button class="btn small" id="drawHomeBtn">ホームに戻る</button>
+    </div>
+    <div class="draw-stagewrap">
+    <div class="draw-zoomwrap">
+      <div class="draw-inner" id="drawInner">
+        <canvas id="drawCanvas" width="1200" height="800"></canvas>
+        <canvas id="drawOverlay" width="1200" height="800"></canvas>
+      </div>
+    </div>
+      <div class="vtoolbar" id="vtoolbar" aria-label="描く道具">
+        <button class="vt-tool" data-tool="select" title="選択" aria-label="選択"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063l-6.5-16a.495.495 0 0 1 .35-.65Z"/></svg></button>
+        <button class="vt-tool active" data-tool="pen" title="鉛筆" aria-label="鉛筆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg></button>
+        <button class="vt-tool" data-tool="brush" title="ブラシ" aria-label="ブラシ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.06 11.9 19.5 1.5a2.12 2.12 0 0 1 3 3L12.06 14.94"/><path d="M9.06 11.9c.5 2.9-.6 5.4-3.06 7.1C4 20.4 2 20.5 2 20.5s.1-2 1.5-4c1.7-2.46 4.2-3.56 5.56-4.6z"/></svg></button>
+        <button class="vt-tool" data-tool="spray" title="エアブラシ" aria-label="エアブラシ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9h5V21h-5z"/><path d="M12 9V6"/><path d="M10 6h4"/><path d="M10 3.5h4"/><path d="M17.5 5.5 19 4"/><path d="M18 9.5h2.5"/><path d="M17.5 13.5 19 15"/></svg></button>
+        <button class="vt-tool" data-tool="line" title="直線" aria-label="直線"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 17.5 17.5 6.5"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="5" r="1.8"/></svg></button>
+        <button class="vt-tool" data-tool="shape" title="図形" aria-label="図形"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/></svg></button>
+        <button class="vt-tool" data-tool="eraser" title="消しゴム" aria-label="消しゴム"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
+        <button class="vt-tool" data-tool="fill" title="塗りつぶし" aria-label="塗りつぶし"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="M5 2h14"/><path d="M19.5 15.8s1.7 1.6 1.7 2.7a1.7 1.7 0 0 1-3.4 0c0-1.1 1.7-2.7 1.7-2.7z"/></svg></button>
+        <button class="vt-tool" data-tool="dropper" title="スポイト" aria-label="スポイト"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5 20.5 9.5 12 18H6v-6z"/><path d="M13 5l6 6"/><path d="M6 18 2.8 21.2"/></svg></button>
+        <button class="vt-tool" data-tool="text" title="テキスト" aria-label="テキスト"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg></button>
+        <div class="vt-sep"></div>
+        <button class="vt-tool" id="drawUndo" title="1つ戻す" aria-label="1つ戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5.5 4 10l4.5 4.5"/><path d="M4 10h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="vt-tool" id="drawRedo" title="1つ進む" aria-label="1つ進む"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.5 5.5 4.5 4.5-4.5 4.5"/><path d="M20 10H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button class="vt-tool" id="layerToggle" title="レイヤー" aria-label="レイヤー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></button>
+        <button class="vt-tool" id="drawSetToggle" title="描画設定" aria-label="描画設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <div class="vt-sep"></div>
+        <div class="vt-colors">
+          <div class="vt-stack">
+            <button class="vt-c" id="drawSwatch2" style="background:#FFFFFF" title="色2（図形の塗り・消しゴム）" aria-label="色2を選ぶ"></button>
+            <button class="vt-c" id="drawSwatch" style="background:#3B82F6" title="色1（線・塗りつぶし・文字）" aria-label="色1を選ぶ"></button>
+          </div>
+          <button class="vt-swap" id="drawSwapColors" title="色1と色2を入れ替え" aria-label="色1と色2を入れ替え"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/></svg></button>
+        </div>
+      </div>
+      <div class="draw-subpanel" id="drawSubpanel" style="display:none">
+        <div class="sp-head"><span id="spTitle">設定</span><button class="sp-close" id="spClose" aria-label="閉じる">×</button></div>
+        <div class="sp-sec" id="spSizeSec">
+          <label>太さ・大きさ <b id="drawSizeVal">6</b></label>
+          <input type="range" id="drawSize" min="1" max="60" value="6" aria-label="太さ">
+        </div>
+        <div class="sp-sec" id="spShapeSec" style="display:none">
+          <div class="draw-opt-label">図形</div>
+          <div class="tool-btns" id="drawShapes" aria-label="図形">
+            <button data-shape="rect">四角形</button>
+            <button data-shape="rrect">角丸四角形</button>
+            <button data-shape="ellipse">楕円</button>
+            <button data-shape="triangle">三角形</button>
+            <button data-shape="rtriangle">直角三角形</button>
+            <button data-shape="diamond">ひし形</button>
+            <button data-shape="pentagon">五角形</button>
+            <button data-shape="hexagon">六角形</button>
+            <button data-shape="arrow">右矢印</button>
+            <button data-shape="star">星</button>
+            <button data-shape="heart">ハート</button>
+          </div>
+          <div class="draw-opt-label" style="margin-top:10px">図形の塗り</div>
+          <div class="tool-btns" id="drawFillStyle">
+            <button data-fs="outline" class="active">輪郭のみ</button>
+            <button data-fs="both">輪郭＋塗り</button>
+            <button data-fs="fill">塗りのみ</button>
+          </div>
+        </div>
+        <div class="sp-sec" id="spTextSec" style="display:none">
+          <input type="text" id="drawTextInput" placeholder="書く文字を入力" maxlength="80" aria-label="書く文字">
+          <p class="sp-note">文字の大きさは「太さ」で調整します。入力したら、キャンバスをタップした場所に書きます。</p>
+        </div>
+        <div class="sp-sec" id="spSelSec" style="display:none">
+          <div class="tool-btns">
+            <button id="drawSelCommit">選択を確定</button>
+            <button id="drawSelCopy">コピー</button>
+            <button id="drawSelDelete">選択を削除</button>
+            <button id="drawPaste" disabled>貼り付け</button>
+          </div>
+          <p class="sp-note">範囲をドラッグで選ぶと、その部分を動かせるようになります。</p>
+        </div>
+        <div class="sp-sec" id="spColorSec">
+          <div class="draw-opt-label">色</div>
+          <div class="sp-color-row"><span>色1（線・塗り・文字）<br><span class="mono draw-hex1-label" id="drawHexLabel">#3B82F6</span></span><button class="btn small" id="drawPick">色を選ぶ</button></div>
+          <div class="sp-color-row"><span>色2（図形の塗り・消しゴム）<br><span class="mono draw-hex2-label" id="drawHexLabel2">#FFFFFF</span></span><button class="btn small" id="drawPick2">色を選ぶ</button></div>
+          <button class="btn small" id="drawUseMain" style="margin-top:2px">メイン色を色1に使う</button>
+        </div>
+      </div>
+      <div class="layer-panel" id="layerPanel" style="display:none">
+        <div class="sp-head"><span>レイヤー</span><button class="sp-close" id="layerClose" aria-label="閉じる">×</button></div>
+        <div class="layer-list" id="layerList"></div>
+        <div class="layer-btns">
+          <button id="layerAdd">＋ 追加</button>
+          <button id="layerDup">複製</button>
+          <button id="layerDel">削除</button>
+          <button id="layerUp">↑ 上へ</button>
+          <button id="layerDown">↓ 下へ</button>
+          <button id="layerMerge">下と結合</button>
+        </div>
+        <div class="layer-opacity">
+          <label>選択中レイヤーの不透明度 <b id="layerOpacityVal">100%</b></label>
+          <input type="range" id="layerOpacity" min="10" max="100" value="100" aria-label="レイヤーの不透明度">
+        </div>
+        <p class="sp-note">描いた内容は選択中のレイヤーに入ります。一覧の一番上が、一番手前に表示されます。</p>
+      </div>
+      <div class="draw-setpanel" id="drawSetPanel" style="display:none">
+        <div class="sp-head"><span>描画設定</span><button class="sp-close" id="drawSetClose" aria-label="閉じる">×</button></div>
+        <div class="dset-sec">
+          <div class="dset-title">画面</div>
+          <button class="dset-row" id="dsetFull" role="switch" aria-checked="true">
+            <span class="tx"><b>キャンバスを画面いっぱいに表示</b><span class="d">編集画面が画面全体に広がり、ページはスクロールしません</span></span>
+            <span class="sw"></span>
+          </button>
+          <div class="dset-row">
+            <span class="tx"><b>表示倍率</b><span class="d">キャンバスの表示の大きさ</span></span>
+            <span class="dset-zoom">
+              <button class="btn small" id="drawZoomOut" aria-label="縮小">－</button>
+              <span id="drawZoomLabel" class="mono zl">100%</span>
+              <button class="btn small" id="drawZoomIn" aria-label="拡大">＋</button>
+            </span>
+          </div>
+        </div>
+        <div class="dset-sec">
+          <div class="dset-title">描画</div>
+          <button class="dset-row" id="dsetSmooth" role="switch" aria-checked="true">
+            <span class="tx"><b>線をなめらかにする</b><span class="d">鉛筆・ブラシ・消しゴムの線を補正します</span></span>
+            <span class="sw"></span>
+          </button>
+          <div class="dset-row col">
+            <label>エアブラシの濃さ <b id="drawSprayVal">16</b></label>
+            <input type="range" id="drawSprayRange" min="4" max="40" step="1" value="16" aria-label="エアブラシの濃さ">
+          </div>
+          <div class="dset-row col">
+            <label>塗りつぶしの許容差 <b id="drawFillTolVal">48</b></label>
+            <input type="range" id="drawFillTolRange" min="0" max="120" step="2" value="48" aria-label="塗りつぶしの許容差">
+            <span class="d">大きいほど、近い色もまとめて塗りつぶします</span>
+          </div>
+        </div>
+        <div class="dset-sec">
+          <div class="dset-title">色</div>
+          <div class="sp-sec">
+            <div class="sp-color-row"><span>色1（線・塗り・文字）<br><span class="mono draw-hex1-label">#3B82F6</span></span><button class="btn small" id="drawSetPick1">色を選ぶ</button></div>
+            <div class="sp-color-row"><span>色2（図形の塗り・消しゴム）<br><span class="mono draw-hex2-label">#FFFFFF</span></span><button class="btn small" id="drawSetPick2">色を選ぶ</button></div>
+            <button class="btn small" id="drawSetSwap">色1と色2を入れ替え</button>
+            <button class="btn small" id="drawSetUseMain">メイン色を色1に使う</button>
+          </div>
+        </div>
+        <div class="dset-sec">
+          <div class="dset-title">キャンバス</div>
+          <div class="dset-row dset-resize">
+            <div class="rz-labels">
+              <label>幅 <input type="number" class="num-input" id="drawResW" min="50" max="2400" value="1200"></label>
+              <label>高さ <input type="number" class="num-input" id="drawResH" min="50" max="2400" value="800"></label>
+            </div>
+            <div class="tool-btns" id="drawResMode">
+              <button data-rm="crop" class="active">切り抜き・余白</button>
+              <button data-rm="stretch">引き伸ばす</button>
+            </div>
+            <button class="btn small primary" id="drawResApply">このサイズにする</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="draw-below" id="drawBelow">
+    <div class="preview-actions">
+      <button class="btn" id="drawClear">全部消す</button>
+      <button class="btn primary" id="drawDownload">PNGで保存</button>
+    </div>
+    <div class="preview-actions">
+      <button class="btn small" id="drawOpenBtn">画像を開く</button>
+      <input type="file" id="drawOpenFile" accept="image/*" style="display:none">
+      <button class="btn small" id="drawFlipH">左右反転</button>
+      <button class="btn small" id="drawFlipV">上下反転</button>
+      <button class="btn small" id="drawRotL">左へ90°回転</button>
+      <button class="btn small" id="drawRotR">右へ90°回転</button>
+    </div>
+    <div class="subhead">保存した色から描く色を選ぶ</div>
+    <div class="folder-chips" id="drawFolderChips"></div>
+    <div class="pf-grid" id="drawPalGrid" style="max-height:440px"></div>
+    <div class="empty" id="drawPalEmpty" style="display:none">このフォルダには保存した色がありません。「色を作る」で色を保存すると、ここから選んで描けます。</div>
+    </div>
     </div>
   </div>
 </section>
@@ -549,6 +897,12 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;padding:28px 0 0;li
     <div class="subhead">テーマカラー（選択中のボタンの色）</div>
     <div class="mini-picker"><button class="pick-swatch" id="themeSwatch" style="background:#1a1a18" aria-label="テーマカラーを選ぶ"></button><div class="info"><b>テーマカラー</b><span id="themeHex">#1A1A18</span></div><button class="btn small" id="themePick">色を選ぶ</button><button class="btn small" id="themeReset">初期の色に戻す</button></div>
     <p class="desc" style="margin:14px 0 0">タブやフォルダチップ、「保存する」ボタンなど、選択中・決定系のボタンの色です。「色を選ぶ」を押すと、このアプリのカラーピッカー（エリア／円形／RGBスライダー／HEX入力、フォルダから選ぶ）で色を選べます。選んだ色は保存され、次に開いたときも維持されます。文字色は選んだ色に合わせて自動で白か黒になります。</p>
+    <div class="subhead">お絵描き</div>
+    <button class="set-opt on" id="setDrawFullToggle" role="switch" aria-checked="true">
+      <span class="tx"><b>キャンバスを画面いっぱいに表示</b><span class="d" id="drawFullState">オン（絵の編集画面が画面全体に広がります）</span></span>
+      <span class="sw"></span>
+    </button>
+    <p class="desc" style="margin:0">絵を描く編集画面の表示方法です。編集画面のツールバーにある歯車（描画設定）からも切り替えられます。この設定も保存されます。</p>
     <div class="subhead">収録している色について</div>
     <p class="desc" style="margin:0">「保存した色」には最初から2つのフォルダが入っています。「JIS慣用色」フォルダはJIS慣用色名267色（Wikipedia「JIS慣用色名」掲載のRGB値があるもの。金色・銀色はRGB値の定めがないため除きます）、「CSSカラー」フォルダはCSSカラーネーム148色で、色名は日本語名で登録しています。</p>
   </div>
@@ -730,14 +1084,18 @@ var SETTINGS_KEY="colorapp.settings.v1";
 var nameStandard="jis"; /* "jis" | "css" */
 var showFab=true; /* floating settings button visibility */
 var themeColor=null; /* custom accent color for selected buttons (HEX) or null = default */
+var drawFull=true; /* drawing editor fills the whole screen */
+var drawSmooth=true; /* stroke smoothing for pen / brush / eraser */
+var drawSprayN=16; /* airbrush dots per stamp */
+var drawFillTol=48; /* flood-fill colour tolerance */
 function loadSettings(){
   try{
     var raw=localStorage.getItem(SETTINGS_KEY);
-    if(raw){ var d=JSON.parse(raw); if(d){ if(d.nameStandard==="jis"||d.nameStandard==="css") nameStandard=d.nameStandard; if(typeof d.showFab==="boolean") showFab=d.showFab; if(typeof d.themeColor==="string"&&hexToRgb(d.themeColor)) themeColor="#"+d.themeColor.replace(/^#/,"").toUpperCase(); } }
+    if(raw){ var d=JSON.parse(raw); if(d){ if(d.nameStandard==="jis"||d.nameStandard==="css") nameStandard=d.nameStandard; if(typeof d.showFab==="boolean") showFab=d.showFab; if(typeof d.themeColor==="string"&&hexToRgb(d.themeColor)) themeColor="#"+d.themeColor.replace(/^#/,"").toUpperCase(); if(typeof d.drawFull==="boolean") drawFull=d.drawFull; if(typeof d.drawSmooth==="boolean") drawSmooth=d.drawSmooth; if(typeof d.drawSprayN==="number"&&isFinite(d.drawSprayN)) drawSprayN=Math.min(40,Math.max(4,Math.round(d.drawSprayN))); if(typeof d.drawFillTol==="number"&&isFinite(d.drawFillTol)) drawFillTol=Math.min(120,Math.max(0,Math.round(d.drawFillTol))); } }
   }catch(e){}
 }
 function saveSettings(){
-  try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify({nameStandard:nameStandard,showFab:showFab,themeColor:themeColor})); }catch(e){}
+  try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify({nameStandard:nameStandard,showFab:showFab,themeColor:themeColor,drawFull:drawFull,drawSmooth:drawSmooth,drawSprayN:drawSprayN,drawFillTol:drawFillTol})); }catch(e){}
 }
 function effectiveAccent(){
   if(themeColor) return themeColor;
@@ -786,6 +1144,13 @@ function updateStandardUI(){
     ft.setAttribute("aria-checked",showFab?"true":"false");
     var fs=el("fabState");
     if(fs) fs.textContent=showFab?"オン（右下に設定ボタンを表示）":"オフ（右下のボタンは非表示。タブの「設定」から開けます）";
+  }
+  var dt=el("setDrawFullToggle");
+  if(dt){
+    dt.classList.toggle("on",drawFull);
+    dt.setAttribute("aria-checked",drawFull?"true":"false");
+    var ds=el("drawFullState");
+    if(ds) ds.textContent=drawFull?"オン（絵の編集画面が画面全体に広がります）":"オフ（編集画面は通常の大きさで表示されます）";
   }
 }
 function applyFabVisibility(){
@@ -1162,6 +1527,8 @@ function showPage(name){
   for(var j=0;j<tabs.length;j++){ var on=tabs[j].getAttribute("data-page")===name; tabs[j].classList.toggle("active",on); if(on) activeBtn=tabs[j]; }
   window.scrollTo({top:0,behavior:"smooth"});
   scrollChipIntoView(tabsEl,activeBtn);
+  if(name==="draw"){ if(typeof showDrawGallery==="function") showDrawGallery(); }
+  else if(typeof autosaveWork==="function"){ autosaveWork(); }
 }
 el("tabs").addEventListener("click",function(e){
   var b=e.target.closest("button[data-page]");
@@ -1442,6 +1809,7 @@ function renderLibrary(){
     library.colors=library.colors.filter(function(c){return c.id!==id;});
     saveLibrary(); renderLibrary(); toast("削除しました");
   });
+  if(typeof renderDrawPalette==="function") renderDrawPalette();
 }
 el("createFolderBtn").addEventListener("click",function(){
   var v=el("newFolderName").value.trim();
@@ -1504,7 +1872,7 @@ el("copyGradBtn").addEventListener("click",function(){ copyText(el("gradCode").t
 var pickerTarget=null; /* fg | bg | g1 | g2 */
 var pState={h:217,s:0.83,v:0.96};
 var pFolderFilter="all";
-var PICKER_TITLES={fg:"文字色を選ぶ",bg:"背景色を選ぶ",g1:"グラデーションの色 1 を選ぶ",g2:"グラデーションの色 2 を選ぶ",theme:"テーマカラーを選ぶ"};
+var PICKER_TITLES={fg:"文字色を選ぶ",bg:"背景色を選ぶ",g1:"グラデーションの色 1 を選ぶ",g2:"グラデーションの色 2 を選ぶ",theme:"テーマカラーを選ぶ",draw:"色1を選ぶ",draw2:"色2を選ぶ"};
 var pCanvas=el("pSvCanvas"), pCtx=pCanvas.getContext("2d"), pThumb=el("pSvThumb"), pWrap=el("pSvWrap");
 function pickerCurrentHex(){
   if(pickerTarget==="fg") return rgbToHex(fgRgb.r,fgRgb.g,fgRgb.b);
@@ -1512,6 +1880,8 @@ function pickerCurrentHex(){
   if(pickerTarget==="g1") return grad1Hex;
   if(pickerTarget==="g2") return grad2Hex;
   if(pickerTarget==="theme") return effectiveAccent();
+  if(pickerTarget==="draw") return drawHex;
+  if(pickerTarget==="draw2") return drawHex2;
   return currentHex();
 }
 function pRgb(){ return hsvToRgb(pState.h,pState.s,pState.v); }
@@ -1608,6 +1978,8 @@ function applyPickerColor(hex){
   else if(pickerTarget==="g1"){ grad1Hex=hex.toUpperCase(); renderGradient(); }
   else if(pickerTarget==="g2"){ grad2Hex=hex.toUpperCase(); renderGradient(); }
   else if(pickerTarget==="theme"){ themeColor=hex.toUpperCase(); saveSettings(); applyTheme(); }
+  else if(pickerTarget==="draw"){ setDrawColor(hex); }
+  else if(pickerTarget==="draw2"){ setDrawColor2(hex); }
 }
 function openPicker(target){
   pickerTarget=target;
@@ -1775,6 +2147,1067 @@ el("setFabToggle").addEventListener("click",function(){
   updateStandardUI();
   toast(showFab?"右下の設定ボタンを表示にしました":"右下の設定ボタンを非表示にしました");
 });
+el("setDrawFullToggle").addEventListener("click",function(){
+  setDrawFullPref(!drawFull);
+  toast(drawFull?"キャンバスを画面いっぱいに表示にしました":"画面いっぱい表示をオフにしました");
+});
+
+/* ---------- drawing tool: works gallery + vertical toolbar + layers ---------- */
+var viewCanvas=el("drawCanvas"), viewCtx=viewCanvas.getContext("2d");
+var drawOverlay=el("drawOverlay"), ovCtx=drawOverlay.getContext("2d");
+var drawHex="#3B82F6", drawHex2="#FFFFFF";
+var drawTool="pen";
+var drawShape="rect", drawFillStyleMode="outline";
+var drawFolderFilter=DEFAULT_FOLDER_ID;
+var drawUndoStack=[], drawRedoStack=[];
+var drawInited=false;
+var drawZoom=1;
+var selFloat=null; /* {cv,x,y,w,h} floating selection not yet committed */
+var selClip=null;  /* clipboard canvas for paste */
+var resizeMode="crop";
+var drawCtx=null; /* context of the active layer */
+
+/* ----- layers ----- */
+var layers=[]; /* top-first order: layers[0] is the front-most layer */
+var activeLayerId=null;
+var layerSeq=0;
+function makeLayerCanvas(w,h){ var c=document.createElement("canvas"); c.width=w; c.height=h; return c; }
+function createLayer(name,fillWhite){
+  var cv=makeLayerCanvas(viewCanvas.width,viewCanvas.height);
+  var ctx=cv.getContext("2d"); ctx.lineCap="round"; ctx.lineJoin="round";
+  if(fillWhite){ ctx.fillStyle="#FFFFFF"; ctx.fillRect(0,0,cv.width,cv.height); }
+  layerSeq++;
+  return {id:"layer-"+layerSeq+"-"+Date.now().toString(36),name:name||("レイヤー"+layerSeq),canvas:cv,ctx:ctx,visible:true,opacity:1};
+}
+function activeLayer(){
+  for(var i=0;i<layers.length;i++) if(layers[i].id===activeLayerId) return layers[i];
+  return layers[0]||null;
+}
+function syncDrawCtx(){ var L=activeLayer(); drawCtx=L?L.ctx:null; }
+function compositeLayers(){
+  viewCtx.clearRect(0,0,viewCanvas.width,viewCanvas.height);
+  viewCtx.save();
+  for(var i=layers.length-1;i>=0;i--){
+    var L=layers[i];
+    if(!L.visible) continue;
+    viewCtx.globalAlpha=L.opacity;
+    viewCtx.drawImage(L.canvas,0,0);
+  }
+  viewCtx.restore();
+}
+function snapshotOf(cv){
+  var t=document.createElement("canvas"); t.width=cv.width; t.height=cv.height;
+  t.getContext("2d").drawImage(cv,0,0);
+  return t;
+}
+/* ----- undo (full layer-state snapshots) ----- */
+function captureState(){
+  return {
+    w:viewCanvas.width, h:viewCanvas.height, activeId:activeLayerId,
+    layers:layers.map(function(L){ return {id:L.id,name:L.name,visible:L.visible,opacity:L.opacity,data:L.canvas.toDataURL("image/png")}; })
+  };
+}
+function restoreState(st){
+  var built=new Array(st.layers.length), pending=st.layers.length;
+  function finish(){
+    viewCanvas.width=st.w; viewCanvas.height=st.h;
+    layers=built;
+    activeLayerId=st.activeId;
+    if(!activeLayer()) activeLayerId=layers[0]?layers[0].id:null;
+    syncDrawCtx(); syncOverlaySize(); compositeLayers(); renderLayerPanel();
+  }
+  if(!pending){ finish(); return; }
+  st.layers.forEach(function(ld,i){
+    var img=new Image();
+    img.onload=function(){
+      var cv=makeLayerCanvas(st.w,st.h), ctx=cv.getContext("2d");
+      ctx.lineCap="round"; ctx.lineJoin="round";
+      ctx.drawImage(img,0,0);
+      built[i]={id:ld.id,name:ld.name,canvas:cv,ctx:ctx,visible:ld.visible,opacity:ld.opacity};
+      if(--pending===0) finish();
+    };
+    img.onerror=function(){
+      var cv=makeLayerCanvas(st.w,st.h), ctx=cv.getContext("2d");
+      ctx.lineCap="round"; ctx.lineJoin="round";
+      built[i]={id:ld.id,name:ld.name,canvas:cv,ctx:ctx,visible:ld.visible,opacity:ld.opacity};
+      if(--pending===0) finish();
+    };
+    img.src=ld.data;
+  });
+}
+function updateDrawUndoBtns(){
+  el("drawUndo").disabled=!drawUndoStack.length;
+  el("drawRedo").disabled=!drawRedoStack.length;
+  el("drawPaste").disabled=!selClip;
+}
+function drawPushUndo(){
+  try{ drawUndoStack.push(captureState()); }catch(e){}
+  if(drawUndoStack.length>24) drawUndoStack.shift();
+  drawRedoStack.length=0;
+  updateDrawUndoBtns();
+}
+function syncOverlaySize(){
+  drawOverlay.width=viewCanvas.width;
+  drawOverlay.height=viewCanvas.height;
+  el("drawResW").value=viewCanvas.width;
+  el("drawResH").value=viewCanvas.height;
+}
+function resetCanvasBlank(W,H){
+  viewCanvas.width=W; viewCanvas.height=H;
+  layers=[createLayer("レイヤー1",true)];
+  activeLayerId=layers[0].id;
+  syncDrawCtx(); syncOverlaySize();
+  selFloat=null; selClip=null; clearOverlay();
+  drawUndoStack=[]; drawRedoStack=[]; updateDrawUndoBtns();
+  setDrawZoom(1);
+  compositeLayers(); renderLayerPanel();
+}
+function initDraw(){
+  if(drawInited) return; drawInited=true;
+  loadWorks();
+  resetCanvasBlank(1200,800);
+  setDrawColor(currentHex());
+  setDrawColor2("#FFFFFF");
+  renderDrawPalette();
+  renderWorksGallery();
+  updateDrawUndoBtns();
+  syncDrawSetUI();
+}
+/* ----- selection (floating) ----- */
+function clearOverlay(){ ovCtx.clearRect(0,0,drawOverlay.width,drawOverlay.height); }
+function renderOverlay(selRect){
+  clearOverlay();
+  ovCtx.save();
+  ovCtx.setLineDash([7,5]);
+  ovCtx.lineWidth=2;
+  ovCtx.strokeStyle="#1a1a18";
+  if(selFloat){
+    ovCtx.drawImage(selFloat.cv,selFloat.x,selFloat.y);
+    ovCtx.strokeRect(selFloat.x+0.5,selFloat.y+0.5,selFloat.w-1,selFloat.h-1);
+  }
+  if(selRect&&selRect.w>0&&selRect.h>0){
+    ovCtx.strokeRect(selRect.x+0.5,selRect.y+0.5,selRect.w-1,selRect.h-1);
+  }
+  ovCtx.restore();
+}
+function commitFloat(){
+  if(!selFloat) return;
+  drawCtx.drawImage(selFloat.cv,selFloat.x,selFloat.y);
+  selFloat=null;
+  clearOverlay(); compositeLayers();
+}
+function discardFloat(){
+  selFloat=null;
+  clearOverlay();
+}
+function onFloatChange(){
+  if(selFloat&&drawTool==="select"&&panelTool!=="select") openSubPanel("select");
+}
+/* ----- vertical toolbar + sub panel ----- */
+var TOOL_NAMES={select:"選択",pen:"鉛筆",brush:"ブラシ",spray:"エアブラシ",line:"直線",shape:"図形",eraser:"消しゴム",fill:"塗りつぶし",dropper:"スポイト",text:"テキスト"};
+var panelTool=null;
+function toolHasPanel(t){
+  return ["select","pen","brush","spray","line","eraser","shape","text"].indexOf(t)>=0;
+}
+function refreshSubPanel(){
+  if(!panelTool) return;
+  var t=panelTool;
+  el("spTitle").textContent=TOOL_NAMES[t]||"設定";
+  el("spSizeSec").style.display=["pen","brush","spray","line","eraser","shape","text"].indexOf(t)>=0?"block":"none";
+  el("spShapeSec").style.display=t==="shape"?"block":"none";
+  el("spTextSec").style.display=t==="text"?"block":"none";
+  el("spSelSec").style.display=t==="select"?"block":"none";
+}
+function openSubPanel(t){
+  closeDrawSetPanel();
+  panelTool=t;
+  el("drawSubpanel").style.display="block";
+  refreshSubPanel();
+}
+function closeSubPanel(){
+  panelTool=null;
+  el("drawSubpanel").style.display="none";
+}
+el("spClose").addEventListener("click",function(){ closeSubPanel(); });
+function setDrawTool(t,keepPanel){
+  if(t!=="select") commitFloat();
+  drawTool=t;
+  var bs=el("vtoolbar").querySelectorAll("button[data-tool]");
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle("active",bs[i].getAttribute("data-tool")===t);
+  var sh=el("drawShapes").querySelectorAll("button[data-shape]");
+  for(var j=0;j<sh.length;j++) sh[j].classList.toggle("active",t==="shape"&&sh[j].getAttribute("data-shape")===drawShape);
+  viewCanvas.style.cursor=t==="text"?"text":"crosshair";
+  if(keepPanel){ refreshSubPanel(); return; }
+  if(panelTool===t) closeSubPanel();
+  else if(toolHasPanel(t)) openSubPanel(t);
+  else closeSubPanel();
+}
+el("vtoolbar").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-tool]");
+  if(b) setDrawTool(b.getAttribute("data-tool"));
+});
+el("drawShapes").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-shape]");
+  if(!b) return;
+  drawShape=b.getAttribute("data-shape");
+  setDrawTool("shape",true);
+});
+el("drawFillStyle").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-fs]");
+  if(!b) return;
+  drawFillStyleMode=b.getAttribute("data-fs");
+  var bs=this.querySelectorAll("button[data-fs]");
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle("active",bs[i]===b);
+});
+el("drawSize").addEventListener("input",function(){ el("drawSizeVal").textContent=this.value; });
+function drawSizeVal(){ return parseFloat(el("drawSize").value)||6; }
+function drawPos(e){
+  var rect=viewCanvas.getBoundingClientRect();
+  return {
+    x:clamp((e.clientX-rect.left)/rect.width*viewCanvas.width,0,viewCanvas.width-1),
+    y:clamp((e.clientY-rect.top)/rect.height*viewCanvas.height,0,viewCanvas.height-1)
+  };
+}
+/* ----- strokes ----- */
+function strokeSetup(){
+  if(drawTool==="eraser"){ drawCtx.strokeStyle=drawHex2; drawCtx.lineWidth=drawSizeVal(); }
+  else if(drawTool==="brush"){ drawCtx.strokeStyle=drawHex; drawCtx.lineWidth=drawSizeVal()*1.9; drawCtx.globalAlpha=0.88; }
+  else { drawCtx.strokeStyle=drawHex; drawCtx.lineWidth=Math.max(1,drawSizeVal()*0.7); }
+}
+function drawStroke(x0,y0,x1,y1){
+  drawCtx.save();
+  strokeSetup();
+  drawCtx.beginPath(); drawCtx.moveTo(x0,y0); drawCtx.lineTo(x1,y1); drawCtx.stroke();
+  drawCtx.restore();
+  compositeLayers();
+}
+function drawStrokeQuad(x0,y0,cx,cy,x1,y1){
+  drawCtx.save();
+  strokeSetup();
+  drawCtx.beginPath(); drawCtx.moveTo(x0,y0); drawCtx.quadraticCurveTo(cx,cy,x1,y1); drawCtx.stroke();
+  drawCtx.restore();
+  compositeLayers();
+}
+function sprayAt(x,y){
+  var r=drawSizeVal()*1.3+5, i, a, d, px, py;
+  drawCtx.save();
+  drawCtx.fillStyle=drawHex;
+  for(i=0;i<drawSprayN;i++){
+    a=Math.random()*Math.PI*2; d=Math.sqrt(Math.random())*r;
+    px=x+Math.cos(a)*d; py=y+Math.sin(a)*d;
+    drawCtx.beginPath(); drawCtx.arc(px,py,1.4,0,Math.PI*2); drawCtx.fill();
+  }
+  drawCtx.restore();
+  compositeLayers();
+}
+function floodFill(sx,sy){
+  var w=viewCanvas.width,h=viewCanvas.height,imgData;
+  try{ imgData=drawCtx.getImageData(0,0,w,h); }catch(e){ return; }
+  var d=imgData.data, si=(sy*w+sx)*4;
+  var tr=d[si],tg=d[si+1],tb=d[si+2],ta=d[si+3];
+  var fc=hexToRgb(drawHex); if(!fc) return;
+  if(Math.abs(tr-fc.r)<=drawFillTol&&Math.abs(tg-fc.g)<=drawFillTol&&Math.abs(tb-fc.b)<=drawFillTol&&ta===255) return;
+  var tol=drawFillTol;
+  function match(i){ return Math.abs(d[i]-tr)<=tol&&Math.abs(d[i+1]-tg)<=tol&&Math.abs(d[i+2]-tb)<=tol&&Math.abs(d[i+3]-ta)<=tol; }
+  var stack=[[sx,sy]];
+  while(stack.length){
+    var pt=stack.pop(), x=pt[0], y=pt[1], i=(y*w+x)*4;
+    if(!match(i)) continue;
+    d[i]=fc.r; d[i+1]=fc.g; d[i+2]=fc.b; d[i+3]=255;
+    if(x>0) stack.push([x-1,y]);
+    if(x<w-1) stack.push([x+1,y]);
+    if(y>0) stack.push([x,y-1]);
+    if(y<h-1) stack.push([x,y+1]);
+  }
+  drawCtx.putImageData(imgData,0,0);
+  compositeLayers();
+}
+/* ----- shapes ----- */
+function shapePath(ctx,x0,y0,x1,y1){
+  var x=Math.min(x0,x1), y=Math.min(y0,y1), w=Math.abs(x1-x0), h=Math.abs(y1-y0);
+  var cx=x+w/2, cy=y+h/2, i, a, px, py;
+  ctx.beginPath();
+  if(drawShape==="rect"){ ctx.rect(x,y,w,h); }
+  else if(drawShape==="rrect"){
+    var r=Math.min(w,h)*0.22;
+    if(ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h);
+  }
+  else if(drawShape==="ellipse"){ ctx.ellipse(cx,cy,w/2,h/2,0,0,Math.PI*2); }
+  else if(drawShape==="triangle"){ ctx.moveTo(cx,y); ctx.lineTo(x+w,y+h); ctx.lineTo(x,y+h); ctx.closePath(); }
+  else if(drawShape==="rtriangle"){ ctx.moveTo(x0,y1); ctx.lineTo(x0,y0); ctx.lineTo(x1,y1); ctx.closePath(); }
+  else if(drawShape==="diamond"){ ctx.moveTo(cx,y); ctx.lineTo(x+w,cy); ctx.lineTo(cx,y+h); ctx.lineTo(x,cy); ctx.closePath(); }
+  else if(drawShape==="pentagon"||drawShape==="hexagon"){
+    var n=drawShape==="pentagon"?5:6;
+    for(i=0;i<n;i++){
+      a=-Math.PI/2+i*2*Math.PI/n;
+      px=cx+Math.cos(a)*w/2; py=cy+Math.sin(a)*h/2;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+  }
+  else if(drawShape==="arrow"){
+    ctx.moveTo(x,y+h*0.28); ctx.lineTo(x+w*0.55,y+h*0.28); ctx.lineTo(x+w*0.55,y);
+    ctx.lineTo(x+w,cy); ctx.lineTo(x+w*0.55,y+h); ctx.lineTo(x+w*0.55,y+h*0.72); ctx.lineTo(x,y+h*0.72);
+    ctx.closePath();
+  }
+  else if(drawShape==="star"){
+    for(i=0;i<10;i++){
+      a=-Math.PI/2+i*Math.PI/5;
+      var rr=i%2===0?1:0.45;
+      px=cx+Math.cos(a)*w/2*rr; py=cy+Math.sin(a)*h/2*rr;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+  }
+  else if(drawShape==="heart"){
+    ctx.moveTo(cx,y+h);
+    ctx.bezierCurveTo(x-w*0.25,y+h*0.45,cx-w*0.28,y-h*0.18,cx,y+h*0.24);
+    ctx.bezierCurveTo(cx+w*0.28,y-h*0.18,x+w*1.25,y+h*0.45,cx,y+h);
+    ctx.closePath();
+  }
+}
+function paintShape(x0,y0,x1,y1){
+  drawCtx.save();
+  shapePath(drawCtx,x0,y0,x1,y1);
+  drawCtx.lineWidth=drawSizeVal();
+  drawCtx.strokeStyle=drawHex;
+  drawCtx.fillStyle=drawFillStyleMode==="fill"?drawHex:drawHex2;
+  if(drawFillStyleMode==="both"){ drawCtx.fill(); drawCtx.stroke(); }
+  else if(drawFillStyleMode==="fill"){ drawCtx.fill(); }
+  else { drawCtx.stroke(); }
+  drawCtx.restore();
+  compositeLayers();
+}
+/* ----- pointer handling ----- */
+var drawActive=false, drawLast=null, drawStart=null, drawBase=null;
+var smPrev=null, smMid=null; /* stroke smoothing: last raw point / last midpoint */
+var selDrag=null; /* {mode:"new"|"move", sx,sy, ox,oy, rect} */
+viewCanvas.addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  if(!drawCtx) return;
+  var p=drawPos(e), ix=Math.floor(p.x), iy=Math.floor(p.y);
+  if(drawTool==="select"){
+    try{ viewCanvas.setPointerCapture(e.pointerId); }catch(err){}
+    if(selFloat&&p.x>=selFloat.x&&p.x<selFloat.x+selFloat.w&&p.y>=selFloat.y&&p.y<selFloat.y+selFloat.h){
+      selDrag={mode:"move",sx:p.x,sy:p.y,ox:selFloat.x,oy:selFloat.y};
+    }else{
+      commitFloat();
+      selDrag={mode:"new",sx:p.x,sy:p.y,rect:{x:p.x,y:p.y,w:0,h:0}};
+    }
+    drawActive=true;
+    return;
+  }
+  if(drawTool==="dropper"){
+    var d=viewCtx.getImageData(ix,iy,1,1).data;
+    setDrawColor(rgbToHex(d[0],d[1],d[2]));
+    setDrawTool("pen");
+    toast("色1にしました："+drawHex);
+    return;
+  }
+  if(drawTool==="text"){
+    var txt=(el("drawTextInput").value||"").trim();
+    if(!txt){ toast("先にテキスト欄に文字を入力してください"); openSubPanel("text"); el("drawTextInput").focus(); return; }
+    drawPushUndo();
+    var px=clamp(drawSizeVal()*3,12,140);
+    drawCtx.save();
+    drawCtx.font="700 "+px+"px 'Noto Sans JP',sans-serif";
+    drawCtx.fillStyle=drawHex;
+    drawCtx.textBaseline="top";
+    drawCtx.fillText(txt,p.x,p.y);
+    drawCtx.restore();
+    compositeLayers();
+    return;
+  }
+  if(drawTool==="fill"){
+    var fc=hexToRgb(drawHex); if(!fc) return;
+    drawPushUndo();
+    floodFill(ix,iy);
+    return;
+  }
+  try{ viewCanvas.setPointerCapture(e.pointerId); }catch(err){}
+  drawPushUndo();
+  drawActive=true; drawLast=p; drawStart=p;
+  if(drawTool==="line"||drawTool==="shape"){
+    try{ drawBase=drawCtx.getImageData(0,0,viewCanvas.width,viewCanvas.height); }catch(err2){ drawBase=null; }
+    if(drawTool==="line"){
+      drawCtx.save(); drawCtx.strokeStyle=drawHex; drawCtx.lineWidth=drawSizeVal();
+      drawCtx.beginPath(); drawCtx.moveTo(p.x,p.y); drawCtx.lineTo(p.x+0.01,p.y+0.01); drawCtx.stroke(); drawCtx.restore();
+      compositeLayers();
+    }
+  }else if(drawTool==="spray"){
+    sprayAt(p.x,p.y);
+  }else{
+    drawStroke(p.x,p.y,p.x+0.01,p.y+0.01);
+    smPrev={x:p.x,y:p.y}; smMid={x:p.x,y:p.y};
+  }
+});
+viewCanvas.addEventListener("pointermove",function(e){
+  if(!drawActive) return;
+  var p=drawPos(e);
+  if(drawTool==="select"&&selDrag){
+    if(selDrag.mode==="move"){
+      selFloat.x=clamp(selDrag.ox+(p.x-selDrag.sx),-selFloat.w+10,viewCanvas.width-10);
+      selFloat.y=clamp(selDrag.oy+(p.y-selDrag.sy),-selFloat.h+10,viewCanvas.height-10);
+      renderOverlay(null);
+    }else{
+      selDrag.rect={x:Math.min(selDrag.sx,p.x),y:Math.min(selDrag.sy,p.y),w:Math.abs(p.x-selDrag.sx),h:Math.abs(p.y-selDrag.sy)};
+      renderOverlay(selDrag.rect);
+    }
+    return;
+  }
+  if(drawTool==="line"){
+    if(drawBase) drawCtx.putImageData(drawBase,0,0);
+    drawCtx.save(); drawCtx.strokeStyle=drawHex; drawCtx.lineWidth=drawSizeVal();
+    drawCtx.beginPath(); drawCtx.moveTo(drawStart.x,drawStart.y); drawCtx.lineTo(p.x,p.y); drawCtx.stroke(); drawCtx.restore();
+    compositeLayers();
+  }else if(drawTool==="shape"){
+    if(drawBase) drawCtx.putImageData(drawBase,0,0);
+    paintShape(drawStart.x,drawStart.y,p.x,p.y);
+  }else if(drawTool==="spray"){
+    sprayAt(p.x,p.y);
+  }else if(drawTool==="pen"||drawTool==="brush"||drawTool==="eraser"){
+    if(drawSmooth&&smPrev&&smMid){
+      var mx=(smPrev.x+p.x)/2, my=(smPrev.y+p.y)/2;
+      drawStrokeQuad(smMid.x,smMid.y,smPrev.x,smPrev.y,mx,my);
+      smMid={x:mx,y:my};
+      smPrev={x:p.x,y:p.y};
+    }else{
+      drawStroke(drawLast.x,drawLast.y,p.x,p.y);
+      smPrev={x:p.x,y:p.y}; smMid={x:p.x,y:p.y};
+    }
+    drawLast=p;
+  }
+});
+function drawEnd(e){
+  if(drawActive&&drawSmooth&&smPrev&&smMid&&(drawTool==="pen"||drawTool==="brush"||drawTool==="eraser")){
+    drawStroke(smMid.x,smMid.y,smPrev.x,smPrev.y);
+  }
+  if(drawTool==="select"&&selDrag&&selDrag.mode==="new"&&selDrag.rect){
+    var r=selDrag.rect;
+    if(r.w>=6&&r.h>=6){
+      var rx=Math.floor(r.x), ry=Math.floor(r.y), rw=Math.floor(r.w), rh=Math.floor(r.h);
+      var cv=document.createElement("canvas"); cv.width=rw; cv.height=rh;
+      cv.getContext("2d").drawImage(activeLayer().canvas,rx,ry,rw,rh,0,0,rw,rh);
+      drawPushUndo();
+      drawCtx.save(); drawCtx.fillStyle=drawHex2; drawCtx.fillRect(rx,ry,rw,rh); drawCtx.restore();
+      compositeLayers();
+      selFloat={cv:cv,x:rx,y:ry,w:rw,h:rh};
+      renderOverlay(null); onFloatChange();
+    }else{
+      clearOverlay();
+    }
+  }
+  drawActive=false; drawBase=null; drawStart=null; selDrag=null; smPrev=null; smMid=null;
+  refreshLayerPanelIfOpen();
+}
+viewCanvas.addEventListener("pointerup",drawEnd);
+viewCanvas.addEventListener("pointercancel",drawEnd);
+/* ----- selection bar / clipboard ----- */
+el("drawSelCommit").addEventListener("click",function(){ commitFloat(); toast("選択を確定しました"); });
+el("drawSelDelete").addEventListener("click",function(){ discardFloat(); toast("選択を削除しました"); });
+el("drawSelCopy").addEventListener("click",function(){
+  if(!selFloat) return;
+  var cv=document.createElement("canvas"); cv.width=selFloat.w; cv.height=selFloat.h;
+  cv.getContext("2d").drawImage(selFloat.cv,0,0);
+  selClip=cv;
+  updateDrawUndoBtns();
+  toast("選択部分をコピーしました。「貼り付け」で使えます");
+});
+el("drawPaste").addEventListener("click",function(){
+  if(!selClip) return;
+  commitFloat();
+  drawPushUndo();
+  var cv=document.createElement("canvas"); cv.width=selClip.width; cv.height=selClip.height;
+  cv.getContext("2d").drawImage(selClip,0,0);
+  selFloat={cv:cv,x:12,y:12,w:cv.width,h:cv.height};
+  if(drawTool!=="select") setDrawTool("select",true);
+  renderOverlay(null); onFloatChange();
+  toast("貼り付けました。ドラッグで移動、「選択を確定」で固定します");
+});
+/* ----- undo / redo / clear / download ----- */
+el("drawUndo").addEventListener("click",function(){
+  if(!drawUndoStack.length) return;
+  discardFloat();
+  drawRedoStack.push(captureState());
+  restoreState(drawUndoStack.pop());
+  updateDrawUndoBtns();
+});
+el("drawRedo").addEventListener("click",function(){
+  if(!drawRedoStack.length) return;
+  discardFloat();
+  drawUndoStack.push(captureState());
+  restoreState(drawRedoStack.pop());
+  updateDrawUndoBtns();
+});
+el("drawClear").addEventListener("click",function(){
+  var btn=this;
+  if(btn.getAttribute("data-armed")==="1"){
+    btn.removeAttribute("data-armed"); btn.textContent="全部消す";
+    commitFloat();
+    drawPushUndo();
+    layers.forEach(function(L,i){
+      var c=L.ctx;
+      c.save();
+      if(i===layers.length-1){ c.fillStyle=drawHex2; c.fillRect(0,0,L.canvas.width,L.canvas.height); }
+      else { c.clearRect(0,0,L.canvas.width,L.canvas.height); }
+      c.restore();
+    });
+    compositeLayers(); refreshLayerPanelIfOpen();
+    toast("全部消しました（色2で塗りました）");
+  }else{
+    btn.setAttribute("data-armed","1"); btn.textContent="本当に全部消しますか？";
+    setTimeout(function(){ btn.removeAttribute("data-armed"); btn.textContent="全部消す"; },2600);
+  }
+});
+el("drawDownload").addEventListener("click",function(){
+  commitFloat(); compositeLayers();
+  var name=((el("workNameInput").value||"").trim()||"drawing").replace(/[\\\/:*?"<>|]/g,"_");
+  var a=document.createElement("a");
+  a.download=name+".png";
+  a.href=viewCanvas.toDataURL("image/png");
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast("PNG画像を保存しました");
+});
+/* ----- transform: flip / rotate / resize / open image ----- */
+el("drawFlipH").addEventListener("click",function(){
+  commitFloat(); drawPushUndo();
+  layers.forEach(function(L){
+    var t=snapshotOf(L.canvas), c=L.ctx, W=L.canvas.width, H=L.canvas.height;
+    c.save(); c.clearRect(0,0,W,H); c.translate(W,0); c.scale(-1,1); c.drawImage(t,0,0); c.restore();
+  });
+  compositeLayers(); refreshLayerPanelIfOpen();
+  toast("左右反転しました");
+});
+el("drawFlipV").addEventListener("click",function(){
+  commitFloat(); drawPushUndo();
+  layers.forEach(function(L){
+    var t=snapshotOf(L.canvas), c=L.ctx, W=L.canvas.width, H=L.canvas.height;
+    c.save(); c.clearRect(0,0,W,H); c.translate(0,H); c.scale(1,-1); c.drawImage(t,0,0); c.restore();
+  });
+  compositeLayers(); refreshLayerPanelIfOpen();
+  toast("上下反転しました");
+});
+function rotateCanvas(dir){ /* dir: 1=right, -1=left */
+  commitFloat(); drawPushUndo();
+  var nw=viewCanvas.height, nh=viewCanvas.width;
+  layers.forEach(function(L){
+    var t=snapshotOf(L.canvas);
+    L.canvas.width=nw; L.canvas.height=nh;
+    var c=L.ctx;
+    c.lineCap="round"; c.lineJoin="round";
+    c.save();
+    if(dir>0){ c.translate(nw,0); c.rotate(Math.PI/2); }
+    else{ c.translate(0,nh); c.rotate(-Math.PI/2); }
+    c.drawImage(t,0,0);
+    c.restore();
+  });
+  viewCanvas.width=nw; viewCanvas.height=nh;
+  syncOverlaySize(); compositeLayers(); renderLayerPanel();
+}
+el("drawRotR").addEventListener("click",function(){ rotateCanvas(1); toast("右へ90°回転しました"); });
+el("drawRotL").addEventListener("click",function(){ rotateCanvas(-1); toast("左へ90°回転しました"); });
+el("drawResMode").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-rm]");
+  if(!b) return;
+  resizeMode=b.getAttribute("data-rm");
+  var bs=this.querySelectorAll("button[data-rm]");
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle("active",bs[i]===b);
+});
+el("drawResApply").addEventListener("click",function(){
+  var W=clamp(Math.round(parseFloat(el("drawResW").value)||viewCanvas.width),50,2400);
+  var H=clamp(Math.round(parseFloat(el("drawResH").value)||viewCanvas.height),50,2400);
+  if(W===viewCanvas.width&&H===viewCanvas.height){ toast("いまと同じサイズです"); return; }
+  commitFloat(); drawPushUndo();
+  layers.forEach(function(L){
+    var t=snapshotOf(L.canvas);
+    L.canvas.width=W; L.canvas.height=H;
+    var c=L.ctx;
+    c.lineCap="round"; c.lineJoin="round";
+    if(resizeMode==="stretch") c.drawImage(t,0,0,W,H);
+    else c.drawImage(t,0,0);
+  });
+  viewCanvas.width=W; viewCanvas.height=H;
+  syncOverlaySize(); compositeLayers(); renderLayerPanel();
+  toast("キャンバスを "+W+"×"+H+" にしました");
+});
+el("drawOpenBtn").addEventListener("click",function(){ el("drawOpenFile").click(); });
+el("drawOpenFile").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  this.value="";
+  if(!file) return;
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    commitFloat(); drawPushUndo();
+    var L=createLayer("画像",false);
+    L.ctx.fillStyle="#FFFFFF"; L.ctx.fillRect(0,0,L.canvas.width,L.canvas.height);
+    var sc=Math.min(viewCanvas.width/img.naturalWidth,viewCanvas.height/img.naturalHeight);
+    var w=Math.round(img.naturalWidth*sc), h=Math.round(img.naturalHeight*sc);
+    L.ctx.drawImage(img,(viewCanvas.width-w)/2,(viewCanvas.height-h)/2,w,h);
+    var act=activeLayer(), idx=act?layers.indexOf(act):0;
+    layers.splice(idx,0,L);
+    activeLayerId=L.id; syncDrawCtx();
+    compositeLayers(); renderLayerPanel();
+    URL.revokeObjectURL(url);
+    toast("画像を新しいレイヤーで開きました");
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); toast("画像を読み込めませんでした"); };
+  img.src=url;
+});
+/* ----- zoom ----- */
+function setDrawZoom(z){
+  drawZoom=clamp(z,0.25,3);
+  el("drawInner").style.width=(drawZoom*100)+"%";
+  el("drawZoomLabel").textContent=Math.round(drawZoom*100)+"%";
+}
+el("drawZoomIn").addEventListener("click",function(){ setDrawZoom(drawZoom+0.25); });
+el("drawZoomOut").addEventListener("click",function(){ setDrawZoom(drawZoom-0.25); });
+/* ----- full-screen mode + draw settings panel ----- */
+function applyDrawFull(){
+  var ed=el("drawEditor"); if(!ed) return;
+  var on=!!(drawFull&&editorOpen);
+  ed.classList.toggle("fs",on);
+  document.body.classList.toggle("draw-fs-on",on);
+  var b=el("drawFullBtn");
+  if(b) b.textContent=on?"全画面をやめる":"全画面にする";
+  if(!on){ var bl=el("drawBelow"); if(bl) bl.classList.remove("open"); }
+}
+function syncDrawSetUI(){
+  var f=el("dsetFull");
+  if(f){ f.classList.toggle("on",drawFull); f.setAttribute("aria-checked",drawFull?"true":"false"); }
+  var s=el("dsetSmooth");
+  if(s){ s.classList.toggle("on",drawSmooth); s.setAttribute("aria-checked",drawSmooth?"true":"false"); }
+  var sr=el("drawSprayRange");
+  if(sr){ sr.value=drawSprayN; el("drawSprayVal").textContent=drawSprayN; }
+  var fr=el("drawFillTolRange");
+  if(fr){ fr.value=drawFillTol; el("drawFillTolVal").textContent=drawFillTol; }
+}
+function setDrawFullPref(v){
+  drawFull=!!v;
+  saveSettings();
+  updateStandardUI();
+  syncDrawSetUI();
+  applyDrawFull();
+}
+el("drawFullBtn").addEventListener("click",function(){ setDrawFullPref(!drawFull); });
+el("drawBelowBtn").addEventListener("click",function(){ el("drawBelow").classList.toggle("open"); });
+el("dsetFull").addEventListener("click",function(){ setDrawFullPref(!drawFull); });
+el("dsetSmooth").addEventListener("click",function(){
+  drawSmooth=!drawSmooth;
+  saveSettings();
+  syncDrawSetUI();
+  toast(drawSmooth?"線をなめらかにしました":"線のなめらか補正をオフにしました");
+});
+el("drawSprayRange").addEventListener("input",function(){
+  drawSprayN=parseInt(this.value,10)||16;
+  el("drawSprayVal").textContent=drawSprayN;
+  saveSettings();
+});
+el("drawFillTolRange").addEventListener("input",function(){
+  var v=parseInt(this.value,10);
+  drawFillTol=isNaN(v)?48:v;
+  el("drawFillTolVal").textContent=drawFillTol;
+  saveSettings();
+});
+function closeDrawSetPanel(){
+  el("drawSetPanel").style.display="none";
+  el("drawSetToggle").classList.remove("active");
+}
+el("drawSetToggle").addEventListener("click",function(){
+  var p=el("drawSetPanel");
+  if(p.style.display!=="none"){ closeDrawSetPanel(); return; }
+  closeSubPanel();
+  el("layerPanel").style.display="none";
+  el("layerToggle").classList.remove("active");
+  p.style.display="block";
+  this.classList.add("active");
+  syncDrawSetUI();
+});
+el("drawSetClose").addEventListener("click",function(){ closeDrawSetPanel(); });
+el("drawSetPick1").addEventListener("click",function(){ openPicker("draw"); });
+el("drawSetPick2").addEventListener("click",function(){ openPicker("draw2"); });
+el("drawSetSwap").addEventListener("click",function(){ el("drawSwapColors").click(); });
+el("drawSetUseMain").addEventListener("click",function(){ setDrawColor(currentHex()); toast("メイン色を色1にしました："+drawHex); });
+/* ----- colors ----- */
+function setDrawColor(hex){
+  var rgb=hexToRgb(hex); if(!rgb) return;
+  drawHex=rgbToHex(rgb.r,rgb.g,rgb.b);
+  el("drawSwatch").style.background=drawHex;
+  var ls=document.querySelectorAll(".draw-hex1-label");
+  for(var i=0;i<ls.length;i++) ls[i].textContent=drawHex;
+}
+function setDrawColor2(hex){
+  var rgb=hexToRgb(hex); if(!rgb) return;
+  drawHex2=rgbToHex(rgb.r,rgb.g,rgb.b);
+  el("drawSwatch2").style.background=drawHex2;
+  var ls=document.querySelectorAll(".draw-hex2-label");
+  for(var i=0;i<ls.length;i++) ls[i].textContent=drawHex2;
+}
+el("drawPick").addEventListener("click",function(){ openPicker("draw"); });
+el("drawSwatch").addEventListener("click",function(){ openPicker("draw"); });
+el("drawPick2").addEventListener("click",function(){ openPicker("draw2"); });
+el("drawSwatch2").addEventListener("click",function(){ openPicker("draw2"); });
+el("drawSwapColors").addEventListener("click",function(){
+  var t=drawHex; setDrawColor(drawHex2); setDrawColor2(t);
+  toast("色1と色2を入れ替えました");
+});
+el("drawUseMain").addEventListener("click",function(){ setDrawColor(currentHex()); toast("メイン色を色1にしました："+drawHex); });
+el("drawHomeBtn").addEventListener("click",function(){
+  autosaveWork();
+  el("homeScreen").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+function renderDrawPalette(){
+  if(!library.folders.some(function(f){return f.id===drawFolderFilter;})) drawFolderFilter=library.folders.length?library.folders[0].id:DEFAULT_FOLDER_ID;
+  var chips='';
+  library.folders.forEach(function(f){
+    var cnt=library.colors.filter(function(c){return c.folderId===f.id;}).length;
+    chips+='<button data-df="'+esc(f.id)+'" class="'+(drawFolderFilter===f.id?"active":"")+'">'+esc(f.name)+'<span class="cnt">'+cnt+'</span></button>';
+  });
+  var fcEl=el("drawFolderChips"); fcEl.innerHTML=chips;
+  var cbs=fcEl.querySelectorAll("button[data-df]");
+  for(var i=0;i<cbs.length;i++){ (function(b){ b.addEventListener("click",function(){ drawFolderFilter=b.getAttribute("data-df"); renderDrawPalette(); }); })(cbs[i]); }
+  var list=library.colors.filter(function(c){ return c.folderId===drawFolderFilter; });
+  el("drawPalEmpty").style.display=list.length?"none":"block";
+  el("drawPalGrid").innerHTML=list.map(function(c){
+    return '<button class="pf-item" data-dpick="'+esc(c.hex)+'"><div class="sw" style="background:'+c.hex+'"></div><div class="body"><div class="nm">'+esc(c.name)+'</div><div class="hx">'+c.hex+'</div></div></button>';
+  }).join("");
+  var items=el("drawPalGrid").querySelectorAll("[data-dpick]");
+  for(var j=0;j<items.length;j++){ (function(b){ b.addEventListener("click",function(){ setDrawColor(b.getAttribute("data-dpick")); toast("色1にしました："+drawHex); }); })(items[j]); }
+}
+/* ----- layer panel ----- */
+var EYE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYEOFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 21.9 12a10.8 10.8 0 0 1-3.3 4.2"/><path d="M6.6 6.9A10.8 10.8 0 0 0 2.1 12a10.8 10.8 0 0 0 9.9 5.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function layerThumbURL(L){
+  var tw=88, th=Math.max(1,Math.round(tw*L.canvas.height/Math.max(1,L.canvas.width)));
+  var tc=document.createElement("canvas"); tc.width=tw; tc.height=th;
+  var c=tc.getContext("2d");
+  c.fillStyle="#FFFFFF"; c.fillRect(0,0,tw,th);
+  c.drawImage(L.canvas,0,0,tw,th);
+  return tc.toDataURL("image/png");
+}
+function renderLayerPanel(){
+  var list=el("layerList"); if(!list) return;
+  list.innerHTML=layers.map(function(L){
+    var act=L.id===activeLayerId;
+    return '<div class="layer-item'+(act?" active":"")+'" data-lid="'+L.id+'">'
+      +'<button class="layer-eye'+(L.visible?"":" off")+'" data-eye="'+L.id+'" aria-label="レイヤーの表示・非表示">'+(L.visible?EYE_SVG:EYEOFF_SVG)+'</button>'
+      +'<img class="layer-thumb" src="'+layerThumbURL(L)+'" alt="">'
+      +'<input class="layer-name" data-lname="'+L.id+'" value="'+esc(L.name)+'" aria-label="レイヤー名">'
+      +(L.opacity<1?'<span class="layer-opct">'+Math.round(L.opacity*100)+'%</span>':"")
+      +'</div>';
+  }).join("");
+  var act=activeLayer();
+  if(act){
+    el("layerOpacity").value=Math.round(act.opacity*100);
+    el("layerOpacityVal").textContent=Math.round(act.opacity*100)+"%";
+  }
+}
+function refreshLayerPanelIfOpen(){
+  if(el("layerPanel").style.display!=="none") renderLayerPanel();
+}
+function setActiveLayer(id){
+  if(id===activeLayerId) return;
+  commitFloat();
+  activeLayerId=id;
+  syncDrawCtx();
+  renderLayerPanel();
+}
+el("layerList").addEventListener("click",function(e){
+  var eye=e.target.closest("[data-eye]");
+  if(eye){
+    var id=eye.getAttribute("data-eye");
+    for(var i=0;i<layers.length;i++){
+      if(layers[i].id===id){ layers[i].visible=!layers[i].visible; break; }
+    }
+    compositeLayers(); renderLayerPanel();
+    return;
+  }
+  if(e.target.closest("input")) return;
+  var item=e.target.closest("[data-lid]");
+  if(item) setActiveLayer(item.getAttribute("data-lid"));
+});
+el("layerList").addEventListener("change",function(e){
+  var inp=e.target.closest("[data-lname]");
+  if(!inp) return;
+  var id=inp.getAttribute("data-lname"), v=inp.value.trim();
+  for(var i=0;i<layers.length;i++){
+    if(layers[i].id===id){ if(v) layers[i].name=v; inp.value=layers[i].name; break; }
+  }
+});
+el("layerToggle").addEventListener("click",function(){
+  closeDrawSetPanel();
+  var p=el("layerPanel");
+  var open=p.style.display!=="none";
+  p.style.display=open?"none":"block";
+  this.classList.toggle("active",!open);
+  if(!open) renderLayerPanel();
+});
+el("layerClose").addEventListener("click",function(){
+  el("layerPanel").style.display="none";
+  el("layerToggle").classList.remove("active");
+});
+el("layerAdd").addEventListener("click",function(){
+  drawPushUndo();
+  var L=createLayer(null,false);
+  var act=activeLayer(), idx=act?layers.indexOf(act):0;
+  layers.splice(idx,0,L);
+  activeLayerId=L.id; syncDrawCtx();
+  compositeLayers(); renderLayerPanel();
+  toast("レイヤーを追加しました："+L.name);
+});
+el("layerDup").addEventListener("click",function(){
+  var act=activeLayer(); if(!act) return;
+  drawPushUndo();
+  var L=createLayer(act.name+" のコピー",false);
+  L.ctx.drawImage(act.canvas,0,0);
+  L.visible=act.visible; L.opacity=act.opacity;
+  layers.splice(layers.indexOf(act),0,L);
+  activeLayerId=L.id; syncDrawCtx();
+  compositeLayers(); renderLayerPanel();
+  toast("レイヤーを複製しました");
+});
+el("layerDel").addEventListener("click",function(){
+  var act=activeLayer(); if(!act) return;
+  if(layers.length<=1){ toast("レイヤーは1つ以上必要です"); return; }
+  drawPushUndo();
+  var idx=layers.indexOf(act);
+  layers.splice(idx,1);
+  activeLayerId=layers[Math.min(idx,layers.length-1)].id;
+  syncDrawCtx();
+  compositeLayers(); renderLayerPanel();
+  toast("レイヤーを削除しました");
+});
+el("layerUp").addEventListener("click",function(){
+  var act=activeLayer(); if(!act) return;
+  var idx=layers.indexOf(act);
+  if(idx<=0){ toast("一番上です"); return; }
+  drawPushUndo();
+  layers[idx]=layers[idx-1]; layers[idx-1]=act;
+  compositeLayers(); renderLayerPanel();
+});
+el("layerDown").addEventListener("click",function(){
+  var act=activeLayer(); if(!act) return;
+  var idx=layers.indexOf(act);
+  if(idx>=layers.length-1){ toast("一番下です"); return; }
+  drawPushUndo();
+  layers[idx]=layers[idx+1]; layers[idx+1]=act;
+  compositeLayers(); renderLayerPanel();
+});
+el("layerMerge").addEventListener("click",function(){
+  var act=activeLayer(); if(!act) return;
+  var idx=layers.indexOf(act);
+  if(idx>=layers.length-1){ toast("下にレイヤーがありません"); return; }
+  var below=layers[idx+1];
+  drawPushUndo();
+  below.ctx.save();
+  if(act.visible){ below.ctx.globalAlpha=act.opacity; below.ctx.drawImage(act.canvas,0,0); }
+  below.ctx.restore();
+  if(!below.visible&&act.visible) below.visible=true;
+  layers.splice(idx,1);
+  activeLayerId=below.id; syncDrawCtx();
+  compositeLayers(); renderLayerPanel();
+  toast("下のレイヤーと結合しました");
+});
+el("layerOpacity").addEventListener("input",function(){
+  var act=activeLayer(); if(!act) return;
+  act.opacity=parseFloat(this.value)/100;
+  el("layerOpacityVal").textContent=this.value+"%";
+  compositeLayers();
+});
+el("layerOpacity").addEventListener("change",function(){ renderLayerPanel(); });
+/* ----- works (saved drawings with layers), persisted in this browser ----- */
+var WORKS_KEY="colorapp.works.v1";
+var works=[];
+var currentWorkId=null;
+var editorOpen=false;
+function loadWorks(){
+  try{
+    var raw=localStorage.getItem(WORKS_KEY);
+    if(raw){ var d=JSON.parse(raw); if(Array.isArray(d)) works=d.filter(function(w){ return w&&w.id&&(w.img||w.layers); }); }
+  }catch(e){}
+}
+function saveWorks(){
+  try{ localStorage.setItem(WORKS_KEY,JSON.stringify(works)); return true; }catch(e){ return false; }
+}
+function findWork(id){
+  for(var i=0;i<works.length;i++) if(works[i].id===id) return works[i];
+  return null;
+}
+function fmtWorkDate(ts){
+  if(!ts) return "";
+  var d=new Date(ts);
+  function p(n){ return (n<10?"0":"")+n; }
+  return (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function captureWorkThumb(){
+  var tw=Math.min(360,viewCanvas.width);
+  var th=Math.max(1,Math.round(viewCanvas.height*tw/viewCanvas.width));
+  var tc=document.createElement("canvas"); tc.width=tw; tc.height=th;
+  var c=tc.getContext("2d");
+  c.fillStyle="#FFFFFF"; c.fillRect(0,0,tw,th);
+  c.drawImage(viewCanvas,0,0,tw,th);
+  return tc.toDataURL("image/jpeg",0.72);
+}
+function saveCurrentWork(silent){
+  if(!currentWorkId) return;
+  var w=findWork(currentWorkId); if(!w) return;
+  commitFloat(); compositeLayers();
+  w.name=(el("workNameInput").value||"").trim()||w.name||"無題";
+  w.w=viewCanvas.width; w.h=viewCanvas.height;
+  w.layers=layers.map(function(L){ return {name:L.name,visible:L.visible,opacity:L.opacity,data:L.canvas.toDataURL("image/png")}; });
+  var act=activeLayer();
+  w.active=act?layers.indexOf(act):0;
+  w.img=viewCanvas.toDataURL("image/jpeg",0.85);
+  w.thumb=captureWorkThumb();
+  w.updated=Date.now();
+  if(!saveWorks()){
+    el("workSaveState").textContent="保存できませんでした";
+    toast("保存容量がいっぱいで、作品を保存できませんでした");
+    return;
+  }
+  el("workSaveState").textContent="保存済み "+fmtWorkDate(w.updated);
+  if(!silent) toast("作品を保存しました");
+}
+function autosaveWork(){
+  if(editorOpen&&currentWorkId) saveCurrentWork(true);
+}
+function showEditor(){
+  editorOpen=true;
+  el("drawGallery").style.display="none";
+  el("drawEditor").style.display="block";
+  applyDrawFull();
+}
+function showDrawGallery(){
+  autosaveWork();
+  editorOpen=false;
+  applyDrawFull();
+  el("drawGallery").style.display="block";
+  el("drawEditor").style.display="none";
+  renderWorksGallery();
+}
+function loadWorkIntoEditor(w){
+  currentWorkId=w.id;
+  el("workNameInput").value=w.name||"無題";
+  el("workSaveState").textContent=w.updated?("保存済み "+fmtWorkDate(w.updated)):"";
+  var W=w.w||1200, H=w.h||800;
+  viewCanvas.width=W; viewCanvas.height=H;
+  syncOverlaySize();
+  selFloat=null; selClip=null; clearOverlay();
+  drawUndoStack=[]; drawRedoStack=[]; updateDrawUndoBtns();
+  setDrawZoom(1);
+  function finishLoad(built,activeIdx){
+    layers=built;
+    var ai=(typeof activeIdx==="number"&&built[activeIdx])?activeIdx:0;
+    activeLayerId=built[ai].id;
+    syncDrawCtx();
+    compositeLayers(); renderLayerPanel();
+    showEditor();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  if(w.layers&&w.layers.length){
+    var built=new Array(w.layers.length), pending=w.layers.length;
+    w.layers.forEach(function(ld,i){
+      var img=new Image();
+      img.onload=function(){
+        var cv=makeLayerCanvas(W,H), ctx=cv.getContext("2d");
+        ctx.lineCap="round"; ctx.lineJoin="round";
+        ctx.drawImage(img,0,0);
+        built[i]={id:"layer-"+(++layerSeq)+"-"+Date.now().toString(36)+"-"+i,name:ld.name||("レイヤー"+(i+1)),canvas:cv,ctx:ctx,visible:ld.visible!==false,opacity:(typeof ld.opacity==="number"?ld.opacity:1)};
+        if(--pending===0) finishLoad(built,w.active);
+      };
+      img.onerror=function(){
+        built[i]=createLayer(ld.name||null,false);
+        if(--pending===0) finishLoad(built,w.active);
+      };
+      img.src=ld.data;
+    });
+  }else if(w.img){
+    var img2=new Image();
+    img2.onload=function(){
+      var L=createLayer("レイヤー1",true);
+      L.ctx.drawImage(img2,0,0,W,H);
+      finishLoad([L],0);
+    };
+    img2.onerror=function(){ finishLoad([createLayer("レイヤー1",true)],0); };
+    img2.src=w.img;
+  }else{
+    finishLoad([createLayer("レイヤー1",true)],0);
+  }
+}
+function openWork(id){
+  var w=findWork(id);
+  if(w) loadWorkIntoEditor(w);
+}
+function newWork(W,H){
+  var used={}, n=1;
+  works.forEach(function(x){ used[x.name]=1; });
+  while(used["作品"+n]) n++;
+  var w={id:"work-"+Date.now().toString(36)+Math.floor(Math.random()*999),name:"作品"+n,w:W,h:H,updated:Date.now(),img:"",thumb:"",layers:null,active:0};
+  works.push(w);
+  loadWorkIntoEditor(w);
+  saveCurrentWork(true);
+  toast("新しい作品を作りました");
+}
+function deleteWork(id,btn){
+  if(btn.getAttribute("data-armed")==="1"){
+    works=works.filter(function(w){ return w.id!==id; });
+    if(currentWorkId===id) currentWorkId=null;
+    saveWorks(); renderWorksGallery();
+    toast("作品を削除しました");
+  }else{
+    btn.setAttribute("data-armed","1"); btn.textContent="本当に削除？";
+    setTimeout(function(){ if(btn.isConnected){ btn.removeAttribute("data-armed"); btn.textContent="削除"; } },2600);
+  }
+}
+function renderWorksGallery(){
+  var grid=el("worksGrid"); if(!grid) return;
+  var sorted=works.slice().sort(function(a,b){ return (b.updated||0)-(a.updated||0); });
+  el("worksEmpty").style.display=sorted.length?"none":"block";
+  grid.innerHTML=sorted.map(function(w){
+    return '<div class="work-card" data-wid="'+esc(w.id)+'" role="button" tabindex="0" aria-label="'+esc(w.name||"無題")+'を編集">'
+      +'<div class="work-thumb"><img src="'+(w.thumb||w.img||"")+'" alt=""></div>'
+      +'<div class="work-meta"><div class="work-name">'+esc(w.name||"無題")+'</div>'
+      +'<div class="work-date">'+fmtWorkDate(w.updated)+' ・ '+(w.w||0)+'×'+(w.h||0)+'</div></div>'
+      +'<button class="btn small danger work-del" data-wdel="'+esc(w.id)+'">削除</button></div>';
+  }).join("");
+}
+el("drawGallery").addEventListener("click",function(e){
+  var nb=e.target.closest("[data-newwork]");
+  if(nb){
+    var parts=nb.getAttribute("data-newwork").split("x");
+    newWork(parseInt(parts[0],10),parseInt(parts[1],10));
+    return;
+  }
+  var del=e.target.closest("[data-wdel]");
+  if(del){ deleteWork(del.getAttribute("data-wdel"),del); return; }
+  var card=e.target.closest("[data-wid]");
+  if(card) openWork(card.getAttribute("data-wid"));
+});
+el("worksGrid").addEventListener("keydown",function(e){
+  if(e.key!=="Enter") return;
+  var card=e.target.closest("[data-wid]");
+  if(card) openWork(card.getAttribute("data-wid"));
+});
+el("workBackBtn").addEventListener("click",function(){ showDrawGallery(); });
+el("workSaveBtn").addEventListener("click",function(){ saveCurrentWork(false); });
+el("workNameInput").addEventListener("change",function(){
+  var w=currentWorkId?findWork(currentWorkId):null;
+  if(!w) return;
+  w.name=this.value.trim()||w.name;
+  this.value=w.name;
+  saveWorks();
+});
+
+/* ---------- home (start) screen ---------- */
+el("homeDraw").addEventListener("click",function(){
+  el("homeScreen").classList.add("hidden");
+  showPage("draw");
+});
+el("homeColor").addEventListener("click",function(){
+  el("homeScreen").classList.add("hidden");
+  showPage("create");
+});
 
 /* ---------- init ---------- */
 loadSettings();
@@ -1787,6 +3220,7 @@ renderContrast();
 renderGradient("#3B82F6");
 renderLibrary();
 renderHistory();
+initDraw();
 </script>
 </body>
 </html>
